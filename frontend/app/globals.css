@@ -1,0 +1,662 @@
+/* ==========================================================================
+   finnmoffett.com — "Drafting" design system for Tailwind CSS v4
+   --------------------------------------------------------------------------
+   Values come from the Drafting design system (tokens.json). Change them
+   there first, then here.
+
+   Themes:   <html data-theme="paper">      (default, also used when unset)
+             <html data-theme="blueprint">  (dark)
+   Variants: blueprint:… and dark:… both target the blueprint theme.
+   Japanese: <html lang="ja"> switches to Plex Sans JP, 1.8 line height,
+             no letter-spacing on body text.
+
+   Fonts: load with next/font and expose these variables on <html>:
+          --font-plex-sans, --font-plex-mono, --font-plex-jp
+          (the named fallbacks below work if you load Google Fonts instead).
+
+   Layers: @theme   → design tokens as Tailwind utilities (bg-paper, text-ink…)
+           base     → page ground, typography defaults, focus, motion
+           components → .sheet, .card, .btn, .data-table, .callout … (all
+                        overridable with utilities)
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* --------------------------------------------------------------------------
+   1. Theme switching
+   -------------------------------------------------------------------------- */
+
+@custom-variant blueprint (&:where([data-theme="blueprint"], [data-theme="blueprint"] *));
+@custom-variant dark (&:where([data-theme="blueprint"], [data-theme="blueprint"] *));
+@custom-variant ja (&:where(:lang(ja), :lang(ja) *));
+
+/* Raw colour values per theme. Components and utilities read these through
+   the --color-* tokens below, so switching data-theme recolours everything.
+   Contrast ratios are against the theme's paper colour. */
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+  --fm-paper: #f4f1e8; /* ground; sheets are solid paper        */
+  --fm-ink: #1f3a5f; /* text + linework           10.4:1      */
+  --fm-muted: #4a5f7a; /* secondary text, labels     5.8:1      */
+  --fm-line: #1f3a5f; /* borders, rules under headers          */
+  --fm-rule: rgb(31 58 95 / 0.28); /* hairline row dividers (decorative)    */
+  --fm-tint: rgb(31 58 95 / 0.05); /* active tab, hovered row               */
+  --fm-grid: rgb(31 58 95 / 0.045); /* 24px grid, outside sheets only        */
+  --fm-hatch: rgb(31 58 95 / 0.14); /* 45° hatching, never under text        */
+  --fm-red: #c8412b; /* strokes/fills only (4.4:1 — not text) */
+  --fm-red-text: #b23a22; /* red as text                5.2:1      */
+  --fm-btn: #c8412b; /* primary button fill                   */
+  --fm-on-btn: #ffffff; /* text on primary button     4.9:1      */
+}
+
+[data-theme="blueprint"] {
+  color-scheme: dark;
+  --fm-paper: #12263f;
+  --fm-ink: #dce7f3; /*                           12.1:1      */
+  --fm-muted: #9db4cf; /*                            7.2:1      */
+  --fm-line: #bfd3ea;
+  --fm-rule: rgb(191 211 234 / 0.3);
+  --fm-tint: rgb(191 211 234 / 0.06);
+  --fm-grid: rgb(191 211 234 / 0.06);
+  --fm-hatch: rgb(191 211 234 / 0.16);
+  --fm-red: #e2674d;
+  --fm-red-text: #f08a72; /*                            6.3:1      */
+  --fm-btn: #e2674d;
+  --fm-on-btn: #12263f; /*                            4.6:1      */
+}
+
+/* --------------------------------------------------------------------------
+   2. Design tokens → Tailwind theme
+   -------------------------------------------------------------------------- */
+
+@theme inline {
+  /* Only the system's colours exist: no default palette, so a stray
+     bg-blue-500 fails to compile instead of slipping through.
+     (Delete this line if you need Tailwind's palette while prototyping.) */
+  --color-*: initial;
+  --color-paper: var(--fm-paper);
+  --color-ink: var(--fm-ink);
+  --color-muted: var(--fm-muted);
+  --color-line: var(--fm-line);
+  --color-rule: var(--fm-rule);
+  --color-tint: var(--fm-tint);
+  --color-grid: var(--fm-grid);
+  --color-hatch: var(--fm-hatch);
+  --color-red: var(--fm-red);
+  --color-red-text: var(--fm-red-text);
+  --color-btn: var(--fm-btn);
+  --color-on-btn: var(--fm-on-btn);
+
+  /* Fonts — one family across both languages */
+  --font-sans:
+    var(--font-plex-sans, "IBM Plex Sans"),
+    var(--font-plex-jp, "IBM Plex Sans JP"), system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    var(--font-plex-mono, "IBM Plex Mono"),
+    var(--font-plex-jp, "IBM Plex Sans JP"), ui-monospace, Menlo, monospace;
+  --font-ja:
+    var(--font-plex-jp, "IBM Plex Sans JP"),
+    var(--font-plex-sans, "IBM Plex Sans"), system-ui, sans-serif;
+}
+
+@theme {
+  /* Type scale (size / line height / tracking / weight). Pair with a family:
+     `font-mono text-title-xl uppercase`, `font-mono text-label uppercase`. */
+  --text-title-xl: 5.5rem; /* 88px — cover name only          */
+  --text-title-xl--line-height: 0.98;
+  --text-title-xl--letter-spacing: -0.03em;
+  --text-title-xl--font-weight: 600;
+  --text-title-lg: 4rem; /* 64px — project titles           */
+  --text-title-lg--line-height: 1;
+  --text-title-lg--letter-spacing: -0.03em;
+  --text-title-lg--font-weight: 600;
+  --text-title-m: 2.875rem; /* 46px — both titles on mobile    */
+  --text-title-m--line-height: 1;
+  --text-title-m--letter-spacing: -0.01em;
+  --text-title-m--font-weight: 600;
+  --text-h2: 2.25rem; /* 36px — sheet headings           */
+  --text-h2--line-height: 1.15;
+  --text-h2--font-weight: 600;
+  --text-h2-m: 1.75rem; /* 28px — sheet headings, mobile   */
+  --text-h2-m--line-height: 1.2;
+  --text-h2-m--font-weight: 600;
+  --text-h3: 1.5rem; /* 24px — card titles              */
+  --text-h3--line-height: 1.2;
+  --text-h3--font-weight: 600;
+  --text-lead: 1.25rem; /* 20px — one-sentence summaries   */
+  --text-lead--line-height: 1.45;
+  --text-body: 1rem; /* 16px                            */
+  --text-body--line-height: 1.55;
+  --text-body-sm: 0.90625rem; /* 14.5px — tables, callouts       */
+  --text-body-sm--line-height: 1.5;
+  --text-label: 0.75rem; /* 12px mono caps                  */
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+  --text-data: 0.8125rem; /* 13px mono values, stacks, dates */
+  --text-data--line-height: 1.35;
+  --text-data--font-weight: 500;
+
+  /* Spacing: Tailwind's default 4px step already matches the system
+     (space-6 = p-6 = 24px, space-14 = p-14 = 56px). Named extras: */
+  --spacing-tap: 2.75rem; /* 44px — min-h-tap, min-w-tap     */
+  --spacing-btn: 3rem; /* 48px — button height            */
+  --spacing-grid: 1.5rem; /* 24px — grid pitch               */
+
+  /* Widths and container-query sizes
+     max-w-page → 1360px sheet column
+     @max-narrow:… → styles when the container is under 820px (mobile) */
+  --container-page: 85rem;
+  --container-narrow: 51.25rem;
+  --container-measure: 62ch;
+  --container-lead: 46ch;
+
+  /* Square corners everywhere; rounded-full for balloons and markers only */
+  --radius-*: initial;
+  --radius-full: 9999px;
+
+  /* No shadows in a drawing set */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  /* Motion (decorative linework only — see reduced motion in base) */
+  --ease-draft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-draw: draw 1.6s ease-out;
+  --animate-grow: grow 1s var(--ease-draft);
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1200;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* Line weights, as on a drawing (Tailwind's border-1/border-2 also work) */
+@utility border-hair {
+  border-width: 1px;
+}
+@utility border-draft {
+  border-width: 1.5px;
+}
+@utility border-heavy {
+  border-width: 2px;
+}
+
+/* Drawing textures */
+@utility bg-drafting-grid {
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--spacing-grid) var(--spacing-grid);
+}
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-hatch) 0 1px,
+    transparent 1px 7px
+  );
+}
+@utility centerline {
+  height: 1px;
+  opacity: 0.7;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-line) 0 16px,
+    transparent 16px 20px,
+    var(--color-line) 20px 22px,
+    transparent 22px 26px
+  );
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The grid lives on the drafting table; sheets are solid paper on top */
+  body {
+    @apply bg-paper bg-drafting-grid text-body;
+    min-height: 100dvh;
+  }
+
+  /* Japanese pages inherit these; headings and components can still override */
+  :root:lang(ja) body {
+    font-family: var(--font-ja);
+    line-height: 1.8;
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-red);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-red-text);
+  }
+
+  /* Redline focus on everything */
+  :focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-red);
+    color: var(--color-on-btn);
+  }
+
+  /* Decorative motion only, and none at all when asked */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Components
+   Generic, token-driven styles. React components add structure; utilities
+   override anything here. Wrap the page in .page so container queries work.
+   -------------------------------------------------------------------------- */
+
+@layer components {
+  /* ---- Page shell -------------------------------------------------------- */
+  .page {
+    @apply @container mx-auto w-full max-w-page px-10 pt-8 pb-18;
+    @variant @max-narrow {
+      @apply px-2.5 pt-4 pb-10;
+    }
+  }
+
+  .header-strip {
+    @apply flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b-[1.5px] border-line bg-paper px-6 py-2;
+  }
+  .mark {
+    @apply inline-flex size-tap items-center justify-center border-draft border-line font-mono text-sm font-semibold no-underline;
+  }
+  .nav-link {
+    @apply inline-flex min-h-tap items-center gap-1.5 border border-transparent px-2.5 font-mono text-[0.78rem] no-underline;
+    &:hover {
+      @apply border-red text-red-text;
+    }
+    &[aria-current="page"] {
+      @apply border-line;
+    }
+  }
+
+  /* ---- Type helpers ------------------------------------------------------ */
+  .label {
+    @apply font-mono text-label text-muted uppercase;
+    &:lang(ja) {
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+  }
+  .data {
+    @apply font-mono text-data;
+  }
+  .drawing-title {
+    @apply font-mono text-title-lg uppercase;
+    @variant @max-narrow {
+      @apply text-title-m;
+    }
+  }
+  .sheet-heading {
+    @apply text-h2;
+    @variant @max-narrow {
+      @apply text-h2-m;
+    }
+  }
+
+  /* ---- Sheets ------------------------------------------------------------ */
+  /* <section class="sheet"><div class="sheet-inner">…</div></section>
+     Add .sheet-framed (cover only) for the double border + grid references. */
+  .sheet {
+    @apply relative scroll-mt-4;
+  }
+  .sheet-inner {
+    @apply relative border-draft border-line bg-paper px-14 pt-12 pb-7;
+    @variant @max-narrow {
+      @apply border-x-0 px-4 pt-7 pb-5;
+    }
+  }
+  .sheet-framed {
+    @apply border-draft border-line p-[22px];
+    & > .sheet-inner {
+      @apply border-hair;
+    }
+    @variant @max-narrow {
+      @apply border-x-0 px-0;
+    }
+  }
+  .grid-refs-x {
+    @apply absolute inset-x-[22px] grid h-[22px] grid-cols-8;
+    @variant @max-narrow {
+      @apply inset-x-0;
+    }
+  }
+  .grid-refs-y {
+    @apply absolute inset-y-[22px] grid w-[22px] grid-rows-6;
+    @variant @max-narrow {
+      @apply hidden;
+    }
+  }
+  .grid-refs-x > *,
+  .grid-refs-y > * {
+    @apply flex items-center justify-center font-mono text-[10px] text-muted;
+  }
+  .grid-refs-x > * + * {
+    @apply border-l border-rule;
+  }
+  .grid-refs-y > * + * {
+    @apply border-t border-rule;
+  }
+
+  .sheet-foot {
+    @apply mt-12 flex flex-wrap items-end justify-between gap-4;
+    @variant @max-narrow {
+      @apply mt-8;
+    }
+  }
+
+  /* ---- Title block ------------------------------------------------------- */
+  /* 1px gaps on a line-coloured ground give every cell a crisp hairline */
+  .title-block {
+    @apply grid w-[540px] max-w-full grid-cols-4 gap-px border-draft border-line bg-line;
+    @variant @max-narrow {
+      @apply w-full;
+    }
+  }
+  .title-block-compact {
+    @apply grid w-[440px] max-w-full grid-cols-[96px_minmax(0,1fr)_64px] gap-px border-draft border-line bg-line;
+    @variant @max-narrow {
+      @apply w-full;
+    }
+  }
+  .title-block > *,
+  .title-block-compact > * {
+    @apply flex min-w-0 flex-col gap-px bg-paper px-2.5 pt-1.5 pb-[7px];
+  }
+  .title-block-value {
+    @apply font-mono text-data break-words text-ink;
+  }
+
+  /* ---- Buttons ----------------------------------------------------------- */
+  .btn {
+    @apply inline-flex min-h-btn cursor-pointer items-center justify-center gap-2.5 border-draft border-line bg-transparent px-5 font-mono text-[0.84rem] font-medium tracking-[0.03em] text-ink no-underline;
+    &:hover {
+      @apply border-red text-red-text;
+    }
+    &:disabled {
+      @apply cursor-not-allowed opacity-50;
+    }
+  }
+  .btn-primary {
+    @apply border-btn bg-btn text-on-btn;
+    &:hover {
+      @apply bg-transparent text-red-text;
+    }
+  }
+  .btn-sm {
+    @apply min-h-tap px-3.5 text-[0.78rem];
+  }
+  .btn-row {
+    @apply flex flex-wrap gap-2.5;
+    @variant @max-narrow {
+      & > * {
+        @apply flex-[1_1_100%];
+      }
+    }
+  }
+
+  /* ---- Segmented control (language / theme) ------------------------------ */
+  .seg {
+    @apply inline-flex border-draft border-line;
+  }
+  .seg > button {
+    @apply min-h-10 min-w-tap cursor-pointer border-0 bg-transparent px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink;
+    &:hover:not([aria-pressed="true"]) {
+      @apply text-red-text;
+    }
+    &[aria-pressed="true"] {
+      @apply bg-ink text-paper;
+    }
+  }
+  .seg > button + button {
+    @apply border-l border-line;
+  }
+
+  /* ---- Cards ------------------------------------------------------------- */
+  /* Generic bordered card; .card-trace adds the pencil-trace hover */
+  .card {
+    @apply relative flex flex-col border-draft border-line bg-paper;
+  }
+  .card-header {
+    @apply flex items-center justify-between border-b border-line px-3.5 py-2;
+  }
+  .card-body {
+    @apply flex flex-1 flex-col gap-3 px-4 pt-[18px] pb-4;
+  }
+  .card-view {
+    @apply relative aspect-video overflow-hidden border border-line bg-paper;
+  }
+  .card-footer {
+    @apply mt-auto border-t border-rule pt-2.5 font-mono text-xs text-muted;
+  }
+  .card-trace {
+    transition:
+      outline-offset 0.2s,
+      box-shadow 0.2s;
+    &:hover,
+    &:focus-within {
+      outline: 1px solid var(--color-muted);
+      outline-offset: 5px;
+      box-shadow: 6px 6px 0 -4px var(--color-rule);
+    }
+  }
+  .card-grid {
+    @apply grid gap-7;
+    grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  }
+
+  /* ---- Data tables (spec, BOM, revision history, decisions) -------------- */
+  /* Div-based with ARIA roles. Set columns on .data-row with grid-cols-[…].
+     .data-table-stack turns rows into labelled stacks on mobile; give each
+     cell data-label="…". */
+  .data-table {
+    @apply text-body-sm;
+  }
+  .data-table-boxed {
+    @apply border-draft border-line bg-paper;
+  }
+  .data-caption {
+    @apply flex items-center justify-between border-b-[1.5px] border-line px-3 py-2;
+  }
+  .data-row {
+    @apply grid border-b border-rule;
+  }
+  .data-head {
+    @apply grid border-b-[1.5px] border-line;
+    & > * {
+      @apply font-mono text-label text-muted uppercase;
+    }
+  }
+  .data-cell {
+    @apply min-w-0 px-3 py-2.5;
+  }
+  .data-group {
+    @apply border-b border-rule px-3 py-2.5 font-mono text-[11px] leading-none font-semibold tracking-[0.1em] uppercase;
+  }
+  .data-table-stack {
+    @variant @max-narrow {
+      .data-head {
+        @apply hidden;
+      }
+      .data-row {
+        @apply grid-cols-1 py-2;
+      }
+      .data-cell {
+        @apply grid grid-cols-[88px_minmax(0,1fr)] gap-3 px-1 py-1;
+        &::before {
+          content: attr(data-label);
+          @apply font-mono text-[10.5px] leading-[1.6] tracking-[0.06em] text-muted uppercase;
+        }
+      }
+    }
+  }
+
+  /* ---- Callouts ---------------------------------------------------------- */
+  .balloon {
+    @apply inline-flex size-6 flex-none items-center justify-center rounded-full border-draft border-line bg-paper font-mono text-[11px] leading-none font-semibold text-ink;
+  }
+  .balloon-active {
+    @apply border-red bg-red text-on-btn;
+  }
+  .leader {
+    @apply inline-block h-px w-7 flex-none bg-line;
+    transition:
+      width 0.25s ease,
+      background-color 0.25s ease;
+    @variant @max-narrow {
+      @apply w-4;
+    }
+  }
+  .callout {
+    @apply grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-rule py-3;
+    &:hover .leader,
+    &:focus-within .leader,
+    &.callout-active .leader {
+      @apply w-12 bg-red;
+    }
+  }
+
+  /* ---- Revision cloud, stamp, dimension line ----------------------------- */
+  .rev-cloud {
+    @apply relative px-3 py-2;
+  }
+  .rev-cloud > svg {
+    @apply pointer-events-none absolute overflow-visible;
+    inset: -5px -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 10px);
+    stroke: var(--color-red);
+    stroke-width: 1.25;
+    fill: none;
+  }
+  .stamp {
+    @apply pointer-events-none absolute z-10 bg-paper px-3.5 py-2 text-center font-mono text-[13px] leading-tight font-semibold tracking-[0.08em] text-red-text uppercase;
+    border: 3px double var(--color-red);
+    transform: rotate(-7deg);
+    @variant @max-narrow {
+      @apply px-2.5 py-1.5 text-[11px];
+    }
+  }
+  .dimension {
+    @apply flex flex-col gap-2;
+  }
+  .dimension-line {
+    @apply flex items-center text-line;
+  }
+  .dimension-ext {
+    @apply h-9 w-[1.5px] bg-current;
+  }
+  .dimension-run {
+    @apply h-px flex-1 origin-left animate-grow bg-current;
+  }
+  .dimension-ends {
+    @apply flex justify-between gap-4 font-mono text-data font-normal;
+  }
+
+  /* ---- Flow diagram ------------------------------------------------------ */
+  .flow {
+    @apply m-0 grid list-none p-0;
+    grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
+  }
+  .flow-step {
+    @apply flex items-stretch;
+    @variant @max-narrow {
+      @apply flex-col;
+    }
+  }
+  .flow-box {
+    @apply flex min-h-[104px] flex-1 flex-col gap-1 border-draft border-line bg-paper px-3.5 py-3;
+    @variant @max-narrow {
+      @apply min-h-0;
+    }
+  }
+  .flow-arrow {
+    @apply flex w-8 items-center text-line;
+    @variant @max-narrow {
+      @apply size-7 rotate-90 self-center;
+    }
+  }
+
+  /* ---- Forms ------------------------------------------------------------- */
+  .field {
+    @apply flex flex-col gap-1.5;
+  }
+  .field-label {
+    @apply font-mono text-label text-ink uppercase;
+  }
+  .input {
+    @apply min-h-btn w-full rounded-none border-draft border-line bg-paper px-3.5 py-3 font-sans text-[15px] leading-normal text-ink;
+    &:focus {
+      outline: 2px solid var(--color-red);
+      outline-offset: 1px;
+    }
+    &[aria-invalid="true"] {
+      @apply border-red;
+    }
+  }
+  .field-error {
+    @apply font-mono text-data text-red-text;
+  }
+
+  /* ---- Linework animation (decorative SVG strokes) ----------------------- */
+  .draw-in {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 0;
+    @apply animate-draw;
+  }
+  @supports (animation-timeline: view()) {
+    .draw-on-scroll {
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+      animation-fill-mode: backwards;
+    }
+  }
+}
