@@ -1,0 +1,439 @@
+# Project Brief — finnmoffett.com ("Drafting" portfolio)
+
+> **For the AI assistant:** Read this file before any learning prompt (`/learn`, `/arch`, `/hint`, `/test`, `/code-review`, etc.). It says what is being built, what is already decided, what I know, where I want to be taught versus where I just want to ship, and **how each phase should run from start to finish** (§9). This project uses **Manware's AI Learning Toolkit**: see `CLAUDE.md` and `.claude/commands/`.
+>
+> **Companion references** (in `docs/`): the design canvas (*finnmoffett.com — Engineering Drawing Redesign*: EN home, JA home, blueprint theme, mobile, and the Foreigners Traverse and The Arena project pages) and the design system (*finnmoffett.com — Drafting Design System*: README, `tokens.json`, 13 component specs). Where they disagree with this brief, **this brief wins**. Where the canvas and the design system disagree, **the design system wins**.
+
+---
+
+## 1. The site
+
+My developer portfolio, redesigned as an **engineering drawing set**. I have an MEng in Mechanical Engineering, retrained through the Northcoders bootcamp, and worked as a junior frontend developer at Hydra Creative (Mar 2025 – Oct 2026). The design says "an engineer's precision applied to the web", using the visual language of the discipline I came from, not a costume.
+
+**Audience, in priority order:**
+
+1. Recruiters and engineers at big tech. They skim for about 30 seconds, then dig into one project
+2. Japanese companies. The Japanese version must read as if it was written for them
+3. UK product companies
+
+**Within the first viewport** a skimmer sees: name, role, location, GitHub / CV / contact links, and that I work in English and 日本語. **Clarity always beats decoration.**
+
+| Page | What it contains |
+|---|---|
+| **Home** (`/en`, `/ja`) | Sheet 00 Cover (name, role, career dimension line, quick facts with the status in a revision cloud, CTAs) · 01 About (how I work, career revision table REV A–E) · 02 Skills (bill of materials, no ratings) · 03–06 Projects (one card per project) · 07 Contact (details plus a form) |
+| **Project pages** (`/en/projects/[slug]`) | Foreigners Traverse and The Arena first. Title and links, a drawing view with up to 5 callouts, Problem → Approach → Outcome, project data, key decisions, one or two flow diagrams, previous/next |
+| **CV** | A static PDF per language (`/cv/finn-moffett-cv-en.pdf`, `…-ja.pdf`) |
+
+Kanjify and Citifi get cards with Live links only. Kanjify may get a page later, using the same template.
+
+**Success looks like:** a recruiter on a phone finds everything they need on the first screen, an engineer can explain one of my projects' key decisions after reading its page, a Japanese reader never feels they are reading a translation, and the site scores well on accessibility and performance.
+
+---
+
+## 2. Decisions already made
+
+These are settled. Don't reopen them during normal guidance. If I run `/explore` or `/arch` and ask to challenge one, that's fine.
+
+| Decision | Choice | Why |
+|---|---|---|
+| Framework | **Next.js (App Router) + TypeScript + Tailwind CSS v4** | My strongest stack, and what UK and big-tech recruiters expect to see |
+| Rendering | **Static by default.** Every page is statically generated per locale. Only the contact form submission runs on the server | Fast, cheap to host, nothing to break at request time |
+| Languages | **Two separate single-language versions, `/en` and `/ja`.** Never both languages side by side | Each version is written for its reader. Mirrors how Foreigners Traverse works |
+| Japanese copy | **Written, not translated.** です・ます調, エンジニア not デベロッパー, 職務経歴書 not "CV", drawing terms 図面番号 / 縮尺 / 改訂 / 作成者 | The JA site is for Japanese recruiters, not English readers who happen to read Japanese |
+| Design source | **The Drafting design system is the single source of truth.** Tokens → Tailwind theme; its components → React components here | One set of values, no drift between design and code |
+| Themes | **Paper** (default) and **Blueprint**, set by `data-theme` on `<html>`. The choice persists and **never flashes** the wrong theme on load | It's a feature people try straight away; a flash looks broken |
+| Content | **Typed TypeScript modules in the repo**, every user-facing string with `en` and `ja` fields. No CMS, no MDX | One author, rare updates. A CMS is a whole service to host for no reader benefit (the same reasoning as Foreigners Traverse, in reverse) |
+| Missing facts | **Bracketed placeholders** (`[ARENA-URL]`), never invented copy or numbers | It's a CV: everything on it must be true |
+| Skills | **Listed, not rated.** No bars, percentages or stars | Ratings are arbitrary and invite the wrong questions |
+| Drawing devices | **Used meaningfully and sparingly** (rules in the design system README): grid references on the cover only, one dimension line, one revision cloud per page, up to 5 callouts per view | The site was too busy in an earlier draft. Readability won |
+| Background grid | **24px grid at about 4.5% strength, outside sheets only.** Sheets have a solid background | Text never sits on lines |
+| Responsive | **Container queries** on the page root, breakpoint 820px. Sheets collapse to a top and bottom strip on mobile, tables stack into labelled rows, tap targets ≥ 44px | The same components render correctly wherever they're placed |
+| Motion | **Decorative only.** Linework may draw in; content never waits for animation; `prefers-reduced-motion` turns it all off | Nobody should scroll into a blank gap |
+| Interactivity | **Server Components by default.** Client components only where state is needed: theme switch, callout highlighting, contact form | Small JS bundle; a clear boundary I can explain |
+| Accessibility | **WCAG AA in both themes**, semantic headings, real `<a>` / `<button>` / `<label>`, redline focus ring, keyboard support for callouts | A frontend portfolio that fails accessibility undermines itself |
+| Images | **Real screenshots via `next/image`**, with alt text. Schematic SVGs only until screenshots exist | Schematics are placeholders, not the design |
+| Hosting | **Docker on my Hetzner VPS via Coolify**, behind the host Nginx (shared with Kanjify, Citifi, Foreigners Traverse) | I already run this setup; it's part of the story |
+| Analytics | **None, or self-hosted and cookie-free** (decided in Phase 8) | No cookie banner on a portfolio |
+| i18n library | **`next-intl`** for locale routing, typed messages and middleware | Mature and typed; less to build, so the learning goes into the content model and SEO |
+| Root URL | **`/` redirects by `Accept-Language`**: Japanese browsers to `/ja`, everyone else to `/en`. Both versions show the language switch | Japanese recruiters land on the version written for them |
+| Contact | **A working form**: Server Action → validation → rate limit → transactional email to my inbox | A form lowers the effort for a recruiter compared with copying an address |
+
+### Suggested stack (confirm in each phase's `/arch` session)
+
+| Area | Proposal |
+|---|---|
+| Validation | Zod, shared by the contact form's client and server |
+| Email | A transactional email API (for example Resend) called from a Server Action |
+| Testing | Vitest for pure logic (content helpers, validation); Playwright for a few end-to-end checks; axe for accessibility |
+| Fonts | `next/font/google` for IBM Plex Mono, Plex Sans and Plex Sans JP |
+| Deploy | Multi-stage Dockerfile with Next.js `output: 'standalone'` |
+
+---
+
+## 3. Architecture
+
+```
+app/
+ ├─ [locale]/                  ← "en" | "ja", statically generated for both
+ │   ├─ layout.tsx             ← <html lang>, fonts, theme script, header strip
+ │   ├─ page.tsx               ← Home: Sheets 00–07
+ │   └─ projects/[slug]/page.tsx  ← Project sheet template
+ ├─ actions/contact.ts         ← Server Action: validate → rate-limit → send email
+ └─ (no other server code)
+
+components/
+ ├─ drawing/   SheetFrame · TitleBlock · DimensionLine · SectionMarker · RevisionCloud · Stamp
+ ├─ data/      SpecTable · BOMTable · RevisionTable · FlowDiagram
+ ├─ project/   ProjectCard · DrawingView · CalloutList (client) · Balloon
+ └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch
+
+content/
+ ├─ en/ · ja/  ← site copy per locale (dictionaries)
+ └─ projects/  ← one typed module per project, with en and ja fields
+
+styles/
+ └─ tokens.css ← generated from the design system's tokens.json (§5)
+```
+
+**Rules of the architecture:**
+
+1. **Components never branch on language.** The data layer resolves the locale and passes plain strings (locale flattening, as in Foreigners Traverse). A component that contains `locale === 'ja'` is a bug, except for typography switches driven by a class on the root.
+2. **Every colour, size and font comes from a token.** No raw hex values or magic pixel numbers in components. A new value goes into the design system first.
+3. **Content is data, components are layout.** No project copy inside a component file.
+4. **Both locales must be complete.** A missing Japanese string fails the build. It never silently falls back to English.
+5. **Client components are leaves.** They receive serialisable props and hold only UI state (active callout, theme, form state). Pages and data stay on the server.
+6. **The contact form is the only write path.** It validates on the server (the client check is for UX only), rate-limits, and never exposes the email API key to the client.
+7. **Decorative SVG is `aria-hidden`; meaningful SVG has `role="img"` and a label.** Diagrams also exist as an ordered list in the markup.
+8. **Placeholders are typed.** A `Placeholder` type marks values still to fill (`[ARENA-URL]`), and a check lists them before deploy.
+
+---
+
+## 4. Core concepts to design (Phase 3)
+
+I design these myself in `/arch`. They're listed so the assistant knows what exists, not to dictate fields.
+
+| Concept | What it represents |
+|---|---|
+| `Locale` | `'en' \| 'ja'`, and how routes, metadata and `hreflang` use it |
+| `Dictionary` | All site copy for one locale (nav, sheet titles, title-block labels, form labels, errors) |
+| `Project` | Slug, sheet number, drawing number, name per locale, URLs, status, `preliminary` flag, summary, decision, stack, and (if it has a page) its sheet content |
+| `ProjectSheet` | Lead, drawing view (screenshot or schematic), callouts with positions, Problem / Approach / Outcome, project data rows, key decisions, flow diagrams, previous / next |
+| `Callout` | Number, title, text, balloon position on the view (percentages) |
+| `BOMGroup` / `Part` | Skills as a parts list: group, part, spec. Item numbers derived, never stored |
+| `Revision` | Career timeline entry: letter, description, place, date, current flag |
+| `TitleBlock` | Drawing number, title, revision (plus scale, date, author on the cover) |
+| `Theme` | `'paper' \| 'blueprint'`, where it's stored and how it's applied before first paint |
+
+---
+
+## 5. The design system in code
+
+The Drafting design system (`docs/`) defines:
+
+- **Colours** (Paper / Blueprint): `bg`, `ink`, `muted`, `line`, `rule`, `tint`, `grid`, `hatch`, `red` (strokes and fills only), `redtext` (red as text), `btn`, `btntext`. Each token's note gives its contrast ratio
+- **Type:** `title-xl`, `title-lg` (Plex Mono, uppercase), `h2`, `h3`, `lead`, `body`, `body-sm` (Plex Sans), `label`, `data` (Plex Mono), `ja-h2`, `ja-body` (Plex Sans JP, line height 1.8, no letter-spacing)
+- **Spacing:** `space-1` … `space-16` (4, 8, 12, 16, then 24px grid multiples)
+- **Radius:** `radius-none` everywhere, `radius-balloon` for callout balloons only
+- **Stroke:** `stroke-hair` 1px, `stroke-line` 1.5px, `stroke-heavy` 2px
+- **Sizes:** `grid-pitch` 24px, `tap-min` 44px, `sheet-max` 1360px, `breakpoint-m` 820px
+- **Components:** Button, SegmentedControl, SheetFrame, TitleBlock, DimensionLine, SectionMarker, Callout, SpecTable, RevisionCloud, BOMTable, ProjectCard, Stamp, FlowDiagram, each with usage rules
+
+**How it maps:** a small script turns `tokens.json` into `styles/tokens.css` (CSS custom properties per theme) and a Tailwind v4 `@theme` block, so classes like `bg-bg text-ink border-line` work. The design system's components are reference implementations: I rebuild them here as typed React components with Tailwind, keeping their props and behaviour.
+
+---
+
+## 6. Content (facts to use, placeholders to fill)
+
+| Item | Value |
+|---|---|
+| Name / role | Finn Moffett · Frontend developer — React · Next.js · TypeScript |
+| Location | United Kingdom |
+| Languages | English (native) · Japanese — JLPT N1 |
+| Status | Open to roles — UK & Japan |
+| GitHub | github.com/thecodingrunner |
+| Email | `[EMAIL]` |
+| LinkedIn | `[LINKEDIN URL]` |
+| Career (REV A–E) | MEng Mechanical Engineering, University of Bristol (`[YEAR]`) · International support, Leopalace21, Tokyo (2023) · Northcoders full-stack bootcamp (`[YEAR]`) · Junior frontend developer, Hydra Creative, Sheffield (2025–26) · Current: building and self-hosting my own products |
+| Projects | Kanjify (kanjify.net) · Foreigners Traverse / 外人縦断 (foreigners-traverse.com) · Citifi (citifi.biz) · The Arena (`[ARENA-URL]`, `preliminary` until launch) |
+| Screenshots | `[SCREENSHOT]` for each project view; Foreigners Traverse at `/explore/9` to match its callout positions |
+| Arena outcome | `[launch date · matches played · cost per match · fallback rate]` |
+
+The project-page copy (callouts, case studies, key decisions) already exists on the design canvas. Treat it as the starting draft.
+
+---
+
+## 7. Scope
+
+**In:**
+- Home and two project pages, in English and Japanese, both themes, desktop and mobile
+- Working theme switch (persisted, no flash) and language switch (to the same page in the other locale)
+- Working contact form with validation, spam protection and email delivery
+- SEO and sharing: per-locale metadata, `hreflang`, sitemap, Open Graph images
+- Accessibility and performance passes, deployed on my VPS
+
+**Out (for now):**
+- A CMS, a blog, or any login
+- A Kanjify project page (the template supports it; the content comes later)
+- Comments, likes, newsletters, cookie banners
+- Animation beyond decorative line drawing (no scroll-jacking, no page transitions that delay content)
+- A third language
+
+---
+
+## 8. Open questions (good material for `/arch` and `/explore`)
+
+- **next-intl and static output:** how do its middleware and `setRequestLocale` work with fully static pages, and what runs at request time?
+- **Root redirect and crawlers:** where does the `Accept-Language` redirect live (next-intl middleware vs Nginx), should it remember a manual choice, and how do `hreflang` and `x-default` tell search engines about both versions?
+- **Completeness check:** how is "both locales complete" enforced at build time — types alone, or a test over every content module?
+- **Theme without a flash:** cookie read on the server vs a tiny inline script before paint vs `prefers-color-scheme` as the default. What happens on a statically generated page?
+- **Language switch on a project page:** how does `/en/projects/the-arena` map to its `/ja` twin, and what happens if a page only exists in one locale?
+- **Callout balloons:** percentages on a screenshot drift when the image changes. Store positions with the image, or annotate in a small script?
+- **Contact form spam:** honeypot, time-to-submit check, per-IP rate limit, Cloudflare Turnstile — which combination, and where does the rate limit live on a single VPS?
+- **Draw-in animation:** CSS scroll-driven animations with a fallback, or IntersectionObserver? How do both behave with reduced motion?
+- **Open Graph images:** generated per page and locale at build time (including Japanese fonts), or hand-made?
+- **Analytics:** none, or self-hosted Umami / Plausible on the same VPS?
+- **CV PDFs:** maintained by hand, or generated from the same content data?
+
+---
+
+## 9. How the project progresses
+
+### 9.1 The loop every phase follows
+
+| Step | Toolkit | What happens |
+|---|---|---|
+| 1. Warm-up | `/retrieve` | At the start of a session, a short quiz on earlier phases, using `learning/` |
+| 2. Design | `/arch` | I design the phase before writing code. One question at a time, and you challenge my assumptions |
+| 3. New libraries | `/api` | Whenever I pick up a new library or API, before using it |
+| 4. Contract first | `/test` | For content helpers, token generation, validation and rate limiting: I define the contract and edge cases, then write failing tests |
+| 5. Build | `/hint`, `/debug` | I implement. Hints come one level at a time, and I form a hypothesis before any debugging help |
+| 6. Review | `/code-review` | I name my weakest part first, then you review, correctness before style |
+| 7. Post-mortem | `/autopsy` | After any non-trivial bug. You prompt me to do this |
+| 8. Stress-test | `/explore` | At the end of the phase, introduce constraints one at a time (a third locale, a slow phone, a spam wave, a screen reader) |
+| 9. Teach back | `/explain` | I explain the phase's key concept as if to a beginner |
+| 10. Log | — | Update `learning/concepts.md` and `learning/mistakes.md`, then check the phase's "done when" |
+
+**Don't start the next phase until the current phase's "done when" is met.** If I try to skip ahead, point it out.
+
+### 9.2 Roadmap at a glance
+
+| Phase | What | Milestone |
+|---|---|---|
+| 0 | Scaffolding | Repo builds and lints |
+| 1 | Tokens and themes | Paper and Blueprint switch with no flash |
+| 2 | Drawing primitives | Every primitive renders on a kitchen-sink page, in both themes and at both widths |
+| 3 | Content model and i18n | Both locales build from typed content |
+| 4 | Home page | Sheets 00–07 complete in EN and JA |
+| 5 | Project pages | Foreigners Traverse and The Arena complete in EN and JA |
+| 6 | Contact form | A real message arrives; spam doesn't |
+| 7 | Motion, accessibility, SEO, performance | Audits pass |
+| 8 | Deploy | Live at finnmoffett.com |
+
+**Target:** no fixed date yet. Add one here once it's set: `[TARGET DATE]`.
+
+---
+
+### Phase 0 — Scaffolding *(shipping mode)*
+
+**Goal:** a Next.js App Router project with TypeScript strict mode, Tailwind v4, ESLint, Prettier, Vitest and Playwright installed, the toolkit files in place, and `docs/` holding the design references.
+
+**Done when:** `npm run build`, `npm run lint` and `npm test` all pass on an empty app.
+
+---
+
+### Phase 1 — Tokens and themes
+
+**Goal:** the design system's tokens drive every style, and the theme switch works on a statically generated page without a flash.
+
+**Order:** `/arch` how tokens flow from `tokens.json` to CSS variables to Tailwind classes → `/test` the token script (both themes emitted, aliases resolved, a missing value fails loudly) → build the script → `next/font` for the three Plex families, and the `.ja` typography switch → `/arch` theme persistence and first paint → build `ThemeSwitch` → the drafting-grid background and solid sheet ground.
+
+**Learning focus:** CSS custom properties and cascade, Tailwind v4 `@theme`, how static rendering and hydration interact with client-only state, avoiding the flash of the wrong theme.
+
+**Shipping zone:** font setup and Tailwind config boilerplate once the token flow is designed.
+
+**Done when:**
+- [ ] No component file contains a raw colour value
+- [ ] Changing a token in `tokens.json` and rerunning the script changes the site
+- [ ] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down
+- [ ] Contrast for every text token passes AA in both themes (checked, not assumed)
+
+---
+
+### Phase 2 — Drawing primitives
+
+**Goal:** SheetFrame, TitleBlock, DimensionLine, SectionMarker, RevisionCloud, Stamp, SpecTable, BOMTable, RevisionTable, FlowDiagram and Button as typed Server Components, shown on a `/dev` kitchen-sink page (excluded from production builds).
+
+**Order:** `/arch` the component API for each (what's a prop, what's children, what's derived) → SheetFrame with grid references and the 820px container query → TitleBlock (full and compact, labels per locale) → DimensionLine and SectionMarker (SVG arrowheads, `aria-hidden` vs `role="img"`) → RevisionCloud (`/test` the scallop path generator) → data tables as accessible markup that stacks on mobile → FlowDiagram (arrows turn downward on mobile) → Button and SegmentedControl.
+
+**Learning focus:** container queries, SVG drawing and `vector-effect`, accessible tables and decorative graphics, designing component APIs.
+
+**Shipping zone:** styling details once a component's structure and API are designed.
+
+**Done when:**
+- [ ] Every primitive renders correctly in both themes, at 1440px and 390px wide
+- [ ] Tables are read correctly by a screen reader (row and column headers announced)
+- [ ] All interactive elements are at least 44px tall and show the redline focus ring
+- [ ] Each primitive matches its design-system spec, and any difference is a deliberate decision written down
+
+---
+
+### Phase 3 — Content model and i18n
+
+**Goal:** `/en` and `/ja` routes statically generated from typed content, with locale flattening in the data layer and a language switch that lands on the same page.
+
+**Order:** `/api` on `next-intl` → `/arch` the content types (§4), locale routing, the `Accept-Language` root redirect and metadata → `/test` the content helpers (flattening, item numbering, completeness check that fails on a missing JA string) → content modules for site copy and all four projects → `[locale]` layout with `<html lang>`, metadata and `hreflang` → `LanguageSwitch` → placeholder check script.
+
+**Learning focus:** App Router dynamic segments and `generateStaticParams`, type-safe content, i18n routing and SEO, enforcing invariants at build time.
+
+**Shipping zone:** entering the copy into content files once the types exist.
+
+**Done when:**
+- [ ] Both locales build statically, and a missing Japanese string fails the build
+- [ ] No component contains a language check (§3 rule 1)
+- [ ] Switching language keeps you on the same page
+- [ ] `/` sends a Japanese browser to `/ja` and others to `/en`, and a manual switch is respected
+- [ ] `hreflang`, `lang` and per-locale titles are correct (checked in the built HTML)
+- [ ] The placeholder check lists every unfilled value
+
+---
+
+### Phase 4 — Home page
+
+**Goal:** Sheets 00–07 in EN and JA, desktop and mobile, matching the canvas.
+
+**Order:** `/arch` the page structure and heading outline → Sheet 00 Cover (name, role, CTAs, quick facts with status in a revision cloud, career dimension line) → Sheet 01 About and the revision table → Sheet 02 BOM → Sheets 03–06 project cards (Open sheet only where a page exists; the Arena's `preliminary` stamp from its data flag) → Sheet 07 contact details (form comes in Phase 6) → header strip with nav, language and theme switches → mobile pass.
+
+**Learning focus:** semantic page structure, responsive composition with container queries, first-viewport priorities.
+
+**Shipping zone:** layout and spacing once the structure is designed.
+
+**Done when:**
+- [ ] On a 390px phone, the first screen shows name, role, location, GitHub / CV / contact and the languages
+- [ ] The heading outline makes sense read on its own (one `h1`, sheets as `h2`)
+- [ ] The JA page reads naturally to a Japanese reader (ask one if possible) and no layout breaks with the length differences
+- [ ] Removing the Arena's `preliminary` flag removes the stamp everywhere, with no other change
+
+---
+
+### Phase 5 — Project pages
+
+**Goal:** the project sheet template, filled for Foreigners Traverse and The Arena, in EN and JA.
+
+**Order:** `/arch` the template and the server/client boundary (the drawing view and case study on the server, callout highlighting as a small client island) → DrawingView with `next/image` and positioned balloons → `CalloutList` (hover, focus and tap highlight the matching balloon; keyboard reachable) → case study, project data, key decisions → FlowDiagram sections → previous / next → screenshots replace schematics → Japanese copy for both pages.
+
+**Learning focus:** the Server/Client Component boundary and serialisable props, shared UI state between sibling components, image optimisation and layout shift, keyboard interaction patterns.
+
+**Shipping zone:** page styling once the template is designed.
+
+**Done when:**
+- [ ] Every callout can be highlighted by mouse, keyboard and touch, and the balloon it highlights is in the right place on the screenshot
+- [ ] The client JavaScript for a project page is only the callout island and the switches
+- [ ] Screenshots cause no layout shift
+- [ ] Adding a third project page needs only a content file
+
+---
+
+### Phase 6 — Contact form
+
+**Goal:** a working form that delivers messages to my inbox and resists spam.
+
+**Order:** `/api` on Server Actions and the email provider → `/arch` validation, spam protection, rate limiting and error states → `/test` the shared Zod schema and the rate limiter → the Server Action → the form with labels, inline errors, a pending state and a success message in both languages → honeypot and time checks → `/explore` abuse cases (a script posting in a loop, huge messages, HTML in fields).
+
+**Learning focus:** Server Actions, validating on both sides with one schema, rate limiting on a single server, keeping secrets server-side.
+
+**Done when:**
+- [ ] A real message arrives in my inbox from the deployed preview
+- [ ] Invalid input is rejected on the server even if the client check is bypassed
+- [ ] A script submitting in a loop gets rate-limited
+- [ ] The API key never appears in client bundles (checked)
+- [ ] Errors and success messages are announced to screen readers
+
+---
+
+### Phase 7 — Motion, accessibility, SEO and performance
+
+**Goal:** the finishing pass.
+
+**Order:** draw-in linework (scroll-driven CSS with a fallback), callout leader transitions, pencil-trace hovers → reduced motion → axe and a manual keyboard and screen-reader pass in both locales → sitemap, robots, Open Graph images per page and locale → Lighthouse on a throttled mobile profile → `/explore` (slow 3G, a 320px screen, 200% zoom, Windows high contrast).
+
+**Learning focus:** progressive enhancement for animation, accessibility testing beyond automated tools, Core Web Vitals.
+
+**Done when:**
+- [ ] No content is hidden or delayed by animation, and reduced motion turns all motion off
+- [ ] axe reports no violations; the site is fully usable by keyboard and screen reader
+- [ ] Lighthouse mobile scores are high across the board (record the numbers)
+- [ ] Sharing a page link shows the right title and image in each language
+
+---
+
+### Phase 8 — Deploy *(mostly shipping mode)*
+
+**Goal:** live at finnmoffett.com on my VPS.
+
+**Order:** multi-stage Dockerfile with standalone output → Coolify app, environment variables and domain → host Nginx forwarding, TLS, caching headers for static assets → redirect from `www` and from `/` → analytics decision → final placeholder check → `/explore` the failure cases (container restart, email provider down, a bad deploy and how I roll back).
+
+**Done when:**
+- [ ] finnmoffett.com serves both locales over HTTPS with correct caching headers
+- [ ] The placeholder check is empty
+- [ ] A failed email send shows a useful error, not a crash
+- [ ] I can roll back a bad deploy in under five minutes, and have done it once
+
+---
+
+## 10. About me (learner profile)
+
+- **Role:** Junior frontend developer, about 1.5 years in React / JavaScript and about 1 year in WordPress / PHP (Hydra Creative)
+- **Strong in:** React, Next.js, TypeScript, Tailwind. Some Three.js. Built Foreigners Traverse (React Router, Strapi, GraphQL codegen, Three.js, MapLibre) in about three weeks
+- **Infrastructure:** I self-host on a Hetzner VPS with Coolify, Docker and Nginx
+- **Languages:** English native, Japanese JLPT N1
+- **Less experienced with:** theming without hydration flashes, i18n routing in the App Router, container queries and complex SVG, Server Actions and form security, rigorous accessibility testing, Core Web Vitals tuning
+- **Pitch level:** I know the web stack well. Skip basics; focus on *why*, trade-offs, and what a senior frontend engineer would notice
+
+---
+
+## 11. How to guide me
+
+### Learning zones (toolkit rules — I try first, I predict, hints one level at a time)
+
+- The token pipeline and theming (first paint, persistence, hydration)
+- Component API design for the drawing primitives
+- Container queries, SVG drawing and accessible graphics
+- The content model, locale flattening and build-time completeness checks
+- i18n routing, metadata and `hreflang`
+- The Server/Client Component boundary and the callout interaction
+- Server Actions, validation, rate limiting and spam protection
+- Accessibility testing and fixes
+- Performance and Core Web Vitals
+- Any bug I hit: `/debug`, then `/autopsy` if it was non-trivial
+
+### Shipping zones (give me a working answer when I say "ship this")
+
+- Project scaffolding, config files, linting and formatting
+- Tailwind and font boilerplate once the token flow is designed
+- Page layout and styling once the structure and component APIs are designed
+- Entering copy into content files once the types exist
+- Dockerfile, Coolify and Nginx config
+- Sitemap and robots boilerplate
+
+### Style
+
+- **One question at a time.** Don't front-load long explanations.
+- Begin every phase with `/arch` and every new library with `/api`.
+- Keep me to the roadmap. If I start styling pages before Phase 2's primitives exist, or polishing motion before Phase 6, say so.
+- Flag these immediately, even in shipping mode: a raw colour or magic number in a component; a component branching on language; English text in the Japanese build (or a silent fallback); invented facts or numbers in copy; a skill rating; a client component that could be a Server Component; the email API key reachable from the client; form input trusted without server validation; interactive elements under 44px or without a visible focus; text below AA contrast in either theme; content hidden until an animation runs; more drawing devices than the design system allows on a page.
+- Point me to official docs when relevant (Next.js, Tailwind, MDN, WAI-ARIA Authoring Practices, web.dev).
+
+---
+
+## 12. Conventions
+
+- **Language:** TypeScript strict mode everywhere
+- **Package manager:** npm
+- **Components:** PascalCase files, one component per file, props typed as `<Name>Props`. Server Components by default; `'use client'` only at the leaves
+- **Styling:** Tailwind classes using token names only. Arbitrary values (`[13px]`) need a comment saying why
+- **Content:** one file per project in `content/projects/`, every user-facing string with `en` and `ja`
+- **Naming:** drawing terms in code match the design system (`SheetFrame`, `TitleBlock`, `dwg`, `rev`)
+- **Copy:** British English; Japanese in です・ます調; placeholders in `[CAPS]`
+- **Tests:** content helpers, token generation, validation and rate limiting are tested before they're implemented. Every bug fix gets a regression test
+- **Commits:** small, one concern each, with a message saying *why*
+- **Learning logs:** the `learning/` folder. Update it at the end of every phase and after each `/autopsy`
