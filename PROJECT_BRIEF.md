@@ -91,6 +91,11 @@ content/
  ├─ en/ · ja/  ← site copy per locale (dictionaries)
  └─ projects/  ← one typed module per project, with en and ja fields
 
+lib/          ← plain TypeScript shared by routes and components (no JSX, no
+                route-specific code): theme constants, locale helpers, the
+                Placeholder type. Client-safe by default; a server-only
+                module marks itself with `import 'server-only'`.
+
 app/globals.css ← tokens (CSS variables per theme) + Tailwind @theme, hand-maintained (§5)
 ```
 

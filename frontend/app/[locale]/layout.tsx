@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "../fonts";
 import "../globals.css";
+import { STORAGE_KEY, THEME_MAP } from "@/lib/theme";
 
 // PHASE 0 SCAFFOLD — temporary locale list so both routes prerender.
 // Phase 3 replaces this with the real `Locale` type and routing config (§4).
@@ -30,7 +31,34 @@ export default async function LocaleLayout({
   if (!LOCALES.includes(locale)) notFound();
 
   return (
-    <html lang={locale} className={fontVariables}>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+            (function () {
+              let savedTheme = null;
+              const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+              try {
+                savedTheme = localStorage[${JSON.stringify(STORAGE_KEY)}];
+              } catch (e) {
+              }
+
+              if (savedTheme) {
+                if (savedTheme === ${JSON.stringify(THEME_MAP.dark)}) {
+                  document.documentElement.setAttribute('data-theme', ${JSON.stringify(THEME_MAP.dark)});
+                } else {
+                  document.documentElement.setAttribute('data-theme', ${JSON.stringify(THEME_MAP.light)});
+                }
+              } else {
+                document.documentElement.setAttribute('data-theme', prefersDarkScheme ? ${JSON.stringify(THEME_MAP.dark)} : ${JSON.stringify(THEME_MAP.light)});
+              }
+            })();
+            `,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );
