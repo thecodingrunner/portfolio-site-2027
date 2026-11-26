@@ -40,8 +40,8 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Rendering | **Static by default.** Every page is statically generated per locale. Only the contact form submission runs on the server | Fast, cheap to host, nothing to break at request time |
 | Languages | **Two separate single-language versions, `/en` and `/ja`.** Never both languages side by side | Each version is written for its reader. Mirrors how Foreigners Traverse works |
 | Japanese copy | **Written, not translated.** です・ます調, エンジニア not デベロッパー, 職務経歴書 not "CV", drawing terms 図面番号 / 縮尺 / 改訂 / 作成者 | The JA site is for Japanese recruiters, not English readers who happen to read Japanese |
-| Design source | **The Drafting design system is the single source of truth.** Tokens → Tailwind theme; its components → React components here | One set of values, no drift between design and code |
-| Themes | **Paper** (default) and **Blueprint**, set by `data-theme` on `<html>`. The choice persists and **never flashes** the wrong theme on load | It's a feature people try straight away; a flash looks broken |
+| Design source | **`frontend/app/globals.css` is the single source of truth for tokens** (hand-maintained CSS variables per theme + Tailwind v4 `@theme`). The Drafting design system's components → React components here | Simplicity: one file, no generation step. Trade-off: the external design system can drift, so token changes go into `globals.css` first, then the design system is updated to match |
+| Themes | **Paper** and **Blueprint**, set by `data-theme` on `<html>` by an inline script before first paint. With no saved choice, follow `prefers-color-scheme` (Paper for light, and when it is unavailable). An explicit pick in the switch is saved to `localStorage`; nothing is saved otherwise. **Never flashes** the wrong theme on load | It's a feature people try straight away; a flash looks broken. Static pages rule out a server-read cookie, so the choice is resolved in the browser |
 | Content | **Typed TypeScript modules in the repo**, every user-facing string with `en` and `ja` fields. No CMS, no MDX | One author, rare updates. A CMS is a whole service to host for no reader benefit (the same reasoning as Foreigners Traverse, in reverse) |
 | Missing facts | **Bracketed placeholders** (`[ARENA-URL]`), never invented copy or numbers | It's a CV: everything on it must be true |
 | Skills | **Listed, not rated.** No bars, percentages or stars | Ratings are arbitrary and invite the wrong questions |
@@ -91,14 +91,13 @@ content/
  ├─ en/ · ja/  ← site copy per locale (dictionaries)
  └─ projects/  ← one typed module per project, with en and ja fields
 
-styles/
- └─ tokens.css ← generated from the design system's tokens.json (§5)
+app/globals.css ← tokens (CSS variables per theme) + Tailwind @theme, hand-maintained (§5)
 ```
 
 **Rules of the architecture:**
 
 1. **Components never branch on language.** The data layer resolves the locale and passes plain strings (locale flattening, as in Foreigners Traverse). A component that contains `locale === 'ja'` is a bug, except for typography switches driven by a class on the root.
-2. **Every colour, size and font comes from a token.** No raw hex values or magic pixel numbers in components. A new value goes into the design system first.
+2. **Every colour, size and font comes from a token.** No raw hex values or magic pixel numbers in components. A new value goes into `globals.css` first (then the design system is updated to match).
 3. **Content is data, components are layout.** No project copy inside a component file.
 4. **Both locales must be complete.** A missing Japanese string fails the build. It never silently falls back to English.
 5. **Client components are leaves.** They receive serialisable props and hold only UI state (active callout, theme, form state). Pages and data stay on the server.
@@ -138,7 +137,7 @@ The Drafting design system (`docs/`) defines:
 - **Sizes:** `grid-pitch` 24px, `tap-min` 44px, `sheet-max` 1360px, `breakpoint-m` 820px
 - **Components:** Button, SegmentedControl, SheetFrame, TitleBlock, DimensionLine, SectionMarker, Callout, SpecTable, RevisionCloud, BOMTable, ProjectCard, Stamp, FlowDiagram, each with usage rules
 
-**How it maps:** a small script turns `tokens.json` into `styles/tokens.css` (CSS custom properties per theme) and a Tailwind v4 `@theme` block, so classes like `bg-bg text-ink border-line` work. The design system's components are reference implementations: I rebuild them here as typed React components with Tailwind, keeping their props and behaviour.
+**How it maps:** `frontend/app/globals.css` holds the token values directly: raw values as `--fm-*` custom properties per `data-theme`, exposed through a Tailwind v4 `@theme` block so classes like `bg-paper text-ink border-line` work. No generation script (decided in Phase 1, for simplicity). The design system's components are reference implementations: I rebuild them here as typed React components with Tailwind, keeping their props and behaviour.
 
 ---
 
@@ -245,7 +244,7 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 
 **Goal:** the design system's tokens drive every style, and the theme switch works on a statically generated page without a flash.
 
-**Order:** `/arch` how tokens flow from `tokens.json` to CSS variables to Tailwind classes → `/test` the token script (both themes emitted, aliases resolved, a missing value fails loudly) → build the script → `next/font` for the three Plex families, and the `.ja` typography switch → `/arch` theme persistence and first paint → build `ThemeSwitch` → the drafting-grid background and solid sheet ground.
+**Order:** `/arch` how tokens flow from `globals.css` variables to Tailwind classes → `next/font` for the three Plex families, and the `.ja` typography switch → `/arch` theme persistence and first paint → build `ThemeSwitch` → the drafting-grid background and solid sheet ground.
 
 **Learning focus:** CSS custom properties and cascade, Tailwind v4 `@theme`, how static rendering and hydration interact with client-only state, avoiding the flash of the wrong theme.
 
@@ -253,7 +252,7 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 
 **Done when:**
 - [ ] No component file contains a raw colour value
-- [ ] Changing a token in `tokens.json` and rerunning the script changes the site
+- [ ] Changing a `--fm-*` value in `globals.css` changes the site, in the right theme only
 - [ ] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down
 - [ ] Contrast for every text token passes AA in both themes (checked, not assumed)
 
@@ -434,6 +433,6 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 - **Content:** one file per project in `content/projects/`, every user-facing string with `en` and `ja`
 - **Naming:** drawing terms in code match the design system (`SheetFrame`, `TitleBlock`, `dwg`, `rev`)
 - **Copy:** British English; Japanese in です・ます調; placeholders in `[CAPS]`
-- **Tests:** content helpers, token generation, validation and rate limiting are tested before they're implemented. Every bug fix gets a regression test
+- **Tests:** content helpers, validation and rate limiting are tested before they're implemented. Every bug fix gets a regression test
 - **Commits:** small, one concern each, with a message saying *why*
 - **Learning logs:** the `learning/` folder. Update it at the end of every phase and after each `/autopsy`
