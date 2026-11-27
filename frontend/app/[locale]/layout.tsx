@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "../fonts";
 import "../globals.css";
-import { STORAGE_KEY, THEME_MAP } from "@/lib/theme";
+import { themeScript } from "@/lib/theme";
 
 // PHASE 0 SCAFFOLD — temporary locale list so both routes prerender.
 // Phase 3 replaces this with the real `Locale` type and routing config (§4).
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   title: "Finn Moffett",
 };
 
-// Root layout: owns <html lang> and the font variables. The theme script
-// comes next in Phase 1; Phase 4 adds the header strip.
+// Root layout: owns <html lang> and the font variables.
+// Phase 4 adds the header strip.
 // Japanese typography switches on <html lang="ja"> via the ja: variant in
 // globals.css, so no component needs to check the locale.
 export default async function LocaleLayout({
@@ -31,35 +31,18 @@ export default async function LocaleLayout({
   if (!LOCALES.includes(locale)) notFound();
 
   return (
+    // prevent hydration warnings on the html only
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
+        {/* Using an inline script rather than next/script so that the theme 
+        can be set before the first render, not just the first hydration */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-            (function () {
-              let savedTheme = null;
-              const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-              try {
-                savedTheme = localStorage[${JSON.stringify(STORAGE_KEY)}];
-              } catch (e) {
-              }
-
-              if (savedTheme) {
-                if (savedTheme === ${JSON.stringify(THEME_MAP.dark)}) {
-                  document.documentElement.setAttribute('data-theme', ${JSON.stringify(THEME_MAP.dark)});
-                } else {
-                  document.documentElement.setAttribute('data-theme', ${JSON.stringify(THEME_MAP.light)});
-                }
-              } else {
-                document.documentElement.setAttribute('data-theme', prefersDarkScheme ? ${JSON.stringify(THEME_MAP.dark)} : ${JSON.stringify(THEME_MAP.light)});
-              }
-            })();
-            `,
+            __html: themeScript(),
           }}
         />
       </head>
-      <body>{children}</body>
+      2<body>{children}</body>
     </html>
   );
 }
