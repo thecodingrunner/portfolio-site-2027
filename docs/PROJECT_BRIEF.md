@@ -286,7 +286,7 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 
 **Done when:**
 - [x] Every primitive renders correctly in both themes, at 1440px and 390px wide. *Full-page screenshots of `/en/dev` and `/ja/dev`, Paper and Blueprint, at both widths.*
-- [ ] Tables are read correctly by a screen reader (row and column headers announced). *Chromium's accessibility tree shows a named table, column headers and a row header in every row, for all four tables in both locales. Still to do: a pass with a real screen reader (NVDA or VoiceOver).*
+- [x] Tables are read correctly by a screen reader (row and column headers announced). *Chromium's accessibility tree shows a named table, column headers and a row header in every row, for all four tables in both locales; Finn confirmed with NVDA (2026-12-10).*
 - [x] All interactive elements are at least 44px tall and show the redline focus ring. *Tabbed through every control at both widths and in both themes: 44px (segments, small buttons) or 48px (buttons), 2px red outline.*
 - [x] Each primitive matches its design-system spec, and any difference is a deliberate decision written down. *Against the canvas (the component specs aren't in the repo yet); differences below.*
 
