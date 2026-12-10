@@ -265,10 +265,10 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** font setup and Tailwind config boilerplate once the token flow is designed.
 
 **Done when:**
-- [ ] No component file contains a raw colour value
-- [ ] Changing a `--fm-*` value in `globals.css` changes the site, in the right theme only
-- [x] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down (checked by Finn with 6× CPU slowdown; logic covered by `lib/theme.test.ts`)
-- [ ] Contrast for every text token passes AA in both themes (checked, not assumed)
+- [x] No component file contains a raw colour value (enforced for every `.tsx` in `app/` and `components/` by `app/design-tokens.test.ts`)
+- [x] Changing a `--fm-*` value in `globals.css` changes the site, in the right theme only (colours exist only as `--fm-*` per theme block; `e2e/theme.spec.ts` checks the rendered ground matches each theme's `--fm-paper`)
+- [x] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down (checked by Finn with 6× CPU slowdown; `e2e/theme.spec.ts` checks it with all app JavaScript blocked; logic in `lib/theme.test.ts`)
+- [x] Contrast for every text token passes AA in both themes (computed by `app/design-tokens.test.ts`; lowest is Blueprint button text at 4.57:1)
 
 ---
 
