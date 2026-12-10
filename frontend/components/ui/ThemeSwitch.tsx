@@ -9,6 +9,7 @@ import {
   THEMES,
   type Theme,
 } from "@/lib/theme";
+import { SegmentedControl } from "./SegmentedControl";
 
 export type ThemeSwitchProps = {
   /** Already resolved for the current locale: the group's accessible name and one label per theme. */
@@ -40,7 +41,7 @@ export function ThemeSwitch({ labels }: ThemeSwitchProps) {
   );
 
   return (
-    <div className="seg" role="group" aria-label={labels.group}>
+    <SegmentedControl label={labels.group}>
       {THEMES.map((theme) => (
         <button
           key={theme}
@@ -52,6 +53,6 @@ export function ThemeSwitch({ labels }: ThemeSwitchProps) {
           {labels[theme]}
         </button>
       ))}
-    </div>
+    </SegmentedControl>
   );
 }
