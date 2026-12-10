@@ -61,6 +61,10 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Contact | **A working form**: Server Action → validation → rate limit → transactional email to my inbox | A form lowers the effort for a recruiter compared with copying an address |
 | Kitchen sink | **`/[locale]/dev` is a `page.dev.tsx` file**; `next.config.ts` adds `dev.tsx` to `pageExtensions` only for `next dev` | Never built for production, with no runtime check to forget. An e2e test asserts it 404s in the production build |
 | SectionMarker | **A view's heading with its section reference** ("Section A–A") over diagrams and tables; the sheet reference + heading that opens a sheet is `SheetHeading` | The canvas draws no cutting-plane line anywhere, but tags its diagrams "Section A–A". Drawing one would add a device the design doesn't have |
+| Content files | **One paired module instead of `content/en/` and `content/ja/`**: `content/site.ts` holds every string as `{ en, ja }`, side by side; `both("React")` marks text that's the same in both languages; `{ en: null, ja: "…" }` marks text shown in one language only | §8's completeness rule types every string as a pair, which separate per-locale files can't express. Side by side, a missing translation is visible in review |
+| next-intl's role | **The proxy only** (redirect, cookie). Copy comes from the typed content modules through `getSite(locale)`, so there are no next-intl messages, no `NextIntlClientProvider` and no `next/root-params`: pages read the locale from `params`, which are static | Less to wire; nothing client-side depends on next-intl |
+| Language switch | **Plain `<a>` links, not `next/link`** | next-intl writes the `NEXT_LOCALE` cookie only on full page loads (`sec-fetch-dest: document`), and switching changes `<html lang>` anyway. Its one locale comparison marks the current link; the markup is the same for every language |
+| Unknown project slugs | **404 from the proxy**, which rewrites `/{locale}/projects/<unknown>` to a path with no route | Under partial prerendering an unknown slug is served from the prerendered shell with `200` already sent, so `notFound()` in the page can only add `noindex` |
 
 ### Stack (defaults: use these unless Finn says otherwise)
 
@@ -92,8 +96,15 @@ components/
  └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch
 
 content/
- ├─ en/ · ja/  ← site copy per locale (dictionaries)
- └─ projects/  ← one typed module per project, with en and ja fields
+ ├─ site.ts    ← all site copy, every string an { en, ja } pair
+ ├─ contact.ts ← contact details (facts: placeholders until confirmed)
+ ├─ projects/  ← one typed module per project, with en and ja fields
+ ├─ types.ts   ← the content model (§4)
+ └─ index.ts   ← the data layer: getSite / getProjects / getProject (locale flattening)
+
+i18n/routing.ts ← next-intl routing config, used by the proxy
+proxy.ts        ← locale redirect and cookie; 404 for unknown project slugs
+scripts/        ← check-placeholders.ts (npm run check:placeholders)
 
 lib/          ← plain TypeScript shared by routes and components (no JSX, no
                 route-specific code): theme constants, locale helpers, the
@@ -312,12 +323,12 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** entering the copy into content files once the types exist.
 
 **Done when:**
-- [ ] Both locales build statically, and a missing Japanese string fails the build
-- [ ] No component contains a language check (§3 rule 1)
-- [ ] Switching language keeps you on the same page
-- [ ] `/` sends a Japanese browser to `/ja` and others to `/en`, and a manual switch is respected
-- [ ] `hreflang`, `lang` and per-locale titles are correct (checked in the built HTML)
-- [ ] The placeholder check lists every unfilled value
+- [x] Both locales build statically, and a missing Japanese string fails the build. *`/en` and `/ja` are static in the build output. Removing a `ja` key fails `tsc` ("Property 'ja' is missing"); an empty `ja` string fails `next build` with the path of the string (`assertComplete` runs as the content loads). Both tried and reverted.*
+- [x] No component contains a language check (§3 rule 1). *A search for locale comparisons in `components/`, `app/` and `content/` finds only LanguageSwitch marking its current link, which renders the same for every language.*
+- [x] Switching language keeps you on the same page. *e2e: `/en/projects/the-arena` ↔ `/ja/projects/the-arena`.*
+- [x] `/` sends a Japanese browser to `/ja` and others to `/en`, and a manual switch is respected. *e2e: ja-JP → `/ja`, en-GB and fr-FR → `/en`; after switching to EN, a ja-JP browser's next visit to `/` lands on `/en`.*
+- [x] `hreflang`, `lang` and per-locale titles are correct (checked in the built HTML). *e2e reads the production HTML: `lang`, `<title>`, canonical, and `hreflang` for en, ja and x-default.*
+- [x] The placeholder check lists every unfilled value. *`npm run check:placeholders`: 161 values, including every `[JA: …]` string on the two project sheets (the canvas has those in English only). `--strict` also fails, for the pre-deploy check.*
 
 ---
 
