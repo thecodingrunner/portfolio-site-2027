@@ -7,6 +7,8 @@ export type SectionMarkerProps = {
   id?: string;
   /** Rule the row off from what follows (as over a table) */
   ruled?: boolean;
+  /** "section" heads a major part of a sheet; "view" (default) one drawing */
+  size?: "view" | "section";
   children: ReactNode;
 };
 
@@ -19,6 +21,7 @@ export function SectionMarker({
   tag,
   id,
   ruled = false,
+  size = "view",
   children,
 }: SectionMarkerProps) {
   return (
@@ -29,7 +32,7 @@ export function SectionMarker({
         ruled && "border-b-[1.5px] border-line pb-2.5",
       )}
     >
-      <h2 id={id} className="text-h3">
+      <h2 id={id} className={size === "section" ? "text-h2-m" : "text-h3"}>
         {children}
       </h2>
       <p className="label">{tag}</p>

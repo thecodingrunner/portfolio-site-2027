@@ -2,7 +2,12 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
-const ICONS = { next: "→", download: "↓", external: "↗" } as const;
+const ICONS = {
+  next: "→",
+  down: "↓",
+  download: "↓",
+  external: "↗",
+} as const;
 
 type Common = {
   variant?: "default" | "primary";
