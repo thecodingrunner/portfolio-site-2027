@@ -157,9 +157,6 @@
   --container-measure: 62ch;
   --container-lead: 46ch;
 
-  /* A project's drawing view and its screenshot: aspect-view */
-  --aspect-view: 16 / 10;
-
   /* Square corners everywhere; rounded-full for balloons and markers only */
   --radius-*: initial;
   --radius-full: 9999px;

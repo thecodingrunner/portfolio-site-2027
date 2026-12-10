@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { getProjectPage, PROJECT_SHEET_SLUGS } from "@/content";
 
 const view = (page: Page) => page.locator("figure .card-view");
+/** The screenshot's box: balloon positions are percentages of it */
+const picture = (page: Page) => view(page).locator("[data-picture]");
 const balloon = (page: Page, n: number) =>
   view(page).locator(`[data-balloon="${n}"]`);
 const callouts = (page: Page) => page.locator("button.callout");
@@ -27,10 +29,10 @@ for (const slug of PROJECT_SHEET_SLUGS) {
       await page.goto(`/en/projects/${slug}`);
     });
 
-    test("pins each balloon where content puts it on the view", async ({
+    test("pins each balloon where content puts it on the screenshot", async ({
       page,
     }) => {
-      const box = (await view(page).boundingBox())!;
+      const box = (await picture(page).boundingBox())!;
       for (const [i, c] of data.entries()) {
         const b = (await balloon(page, i + 1).boundingBox())!;
         const x = ((b.x + b.width / 2 - box.x) / box.width) * 100;

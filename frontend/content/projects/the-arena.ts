@@ -42,22 +42,26 @@ export const theArena = {
     },
     view: {
       url: "[ARENA-URL]/match",
-      image: "[SCREENSHOT]",
+      image: {
+        src: "/projects/the-arena/view-a.png",
+        width: 1226,
+        height: 768,
+      },
       schematic: "match",
       alt: {
-        en: "Schematic of a match: camera switch, a five-zone low-poly arena with tribute markers, the announcer feed and a sponsor gift confirmation.",
+        en: "A live match in Sector Nine, seen from overhead: the tributes and their health down the left, a round arena split into districts with tribute markers in the middle, the announcer feed and the sponsor drop panel on the right, and a kill banner along the bottom.",
         ja: "[JA: ARENA-VIEW-ALT]",
       },
       caption: {
-        en: "View A — live solo match on Glass Flats",
+        en: "View A — live match in Sector Nine",
         ja: "[JA: ARENA-VIEW-CAPTION]",
       },
     },
-    // Balloon positions are percentages of the view (brief §8)
+    // Balloon positions are percentages of the screenshot (brief §8)
     callouts: [
       {
-        x: 40,
-        y: 52,
+        x: 51,
+        y: 41,
         title: {
           en: "Rules engine owns the truth",
           ja: "[JA: ARENA-CALLOUT-1-TITLE]",
@@ -68,8 +72,8 @@ export const theArena = {
         },
       },
       {
-        x: 70,
-        y: 21,
+        x: 73.5,
+        y: 20,
         title: {
           en: "The event log is the contract",
           ja: "[JA: ARENA-CALLOUT-2-TITLE]",
@@ -80,8 +84,8 @@ export const theArena = {
         },
       },
       {
-        x: 70,
-        y: 84,
+        x: 72.3,
+        y: 64.3,
         title: {
           en: "Gifts land in a promised round",
           ja: "[JA: ARENA-CALLOUT-3-TITLE]",
@@ -92,8 +96,8 @@ export const theArena = {
         },
       },
       {
-        x: 16,
-        y: 13,
+        x: 58.3,
+        y: 12.5,
         title: {
           en: "One scene, several cameras",
           ja: "[JA: ARENA-CALLOUT-4-TITLE]",
@@ -104,8 +108,8 @@ export const theArena = {
         },
       },
       {
-        x: 56,
-        y: 38,
+        x: 19.5,
+        y: 27,
         title: {
           en: "Rivals’ prompts stay hidden",
           ja: "[JA: ARENA-CALLOUT-5-TITLE]",

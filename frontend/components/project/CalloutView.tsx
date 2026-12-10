@@ -5,11 +5,15 @@ import { cx } from "@/lib/cx";
 import { Balloon } from "./Balloon";
 
 export type CalloutViewProps = {
-  /** The drawing itself, rendered on the server and passed through */
+  /** The picture, rendered on the server and passed through */
   view: ReactNode;
+  /** Its aspect ratio, e.g. "1226 / 768", so the box is sized before it loads */
+  aspect: string;
+  /** Shown in the view's address bar */
+  url: string;
   caption: string;
   heading: string;
-  /** At most 5 (the design system's limit); x and y are percentages */
+  /** At most 5 (the design system's limit); x and y are percentages of the picture */
   callouts: readonly { x: number; y: number; title: string; text: string }[];
 };
 
@@ -21,6 +25,8 @@ export type CalloutViewProps = {
  */
 export function CalloutView({
   view,
+  aspect,
+  url,
   caption,
   heading,
   callouts,
@@ -31,11 +37,27 @@ export function CalloutView({
   return (
     <div className="grid grid-cols-[minmax(0,8fr)_minmax(0,4fr)] items-start gap-8 @max-narrow:grid-cols-1 @max-narrow:gap-7">
       <figure className="flex flex-col gap-2.5">
-        <div className="card-view aspect-view border-draft">
-          {view}
-          {callouts.map((c, i) => (
-            <Balloon key={i} n={i + 1} at={c} active={active === i} />
-          ))}
+        <div className="card-view aspect-auto border-draft">
+          <div
+            className="flex h-7.5 items-center border-b border-line px-3"
+            aria-hidden="true"
+          >
+            {/* 11px: the address bar is a miniature, smaller than any label */}
+            <span className="max-w-95 flex-1 truncate border border-rule px-2.5 py-0.5 font-mono text-[11px] text-muted">
+              {url}
+            </span>
+          </div>
+          {/* The aspect ratio is content (each screenshot's own), so inline */}
+          <div
+            className="relative"
+            style={{ aspectRatio: aspect }}
+            data-picture
+          >
+            {view}
+            {callouts.map((c, i) => (
+              <Balloon key={i} n={i + 1} at={c} active={active === i} />
+            ))}
+          </div>
         </div>
         <figcaption className="label">{caption}</figcaption>
       </figure>

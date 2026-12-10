@@ -149,7 +149,7 @@ export type ContactDetails = {
 };
 
 export type Callout = {
-  /** Balloon position as a percentage of the view's width and height */
+  /** Balloon position as a percentage of the screenshot's width and height */
   x: number;
   y: number;
   title: L10n;
@@ -177,10 +177,10 @@ export type ProjectSheet = {
     /** Shown in the view's address bar */
     url: string;
     /**
-     * A screenshot in public/ (16:10, shown at the view's aspect ratio so it
-     * can't shift the layout), or a placeholder until there is one
+     * A screenshot in public/, or a placeholder until there is one. Its
+     * size sets the view's aspect ratio, so it can't shift the layout.
      */
-    image: `/${string}` | Placeholder;
+    image: { src: `/${string}`; width: number; height: number } | Placeholder;
     /** The schematic drawn while the image is a placeholder, if there is one */
     schematic?: "explorer" | "match";
     alt: L10n;
