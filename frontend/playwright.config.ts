@@ -19,7 +19,8 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
+    // The standalone server, as in the Docker image
+    command: `npm run build && npm run start:standalone -- ${PORT}`,
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
