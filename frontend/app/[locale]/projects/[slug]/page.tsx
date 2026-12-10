@@ -11,7 +11,7 @@ import { TitleBlock } from "@/components/drawing/TitleBlock";
 import { projectShareCard } from "@/components/og/shareCards";
 import { CalloutView } from "@/components/project/CalloutView";
 import { CaseStudy } from "@/components/project/CaseStudy";
-import { DrawingView, drawingAspect } from "@/components/project/DrawingView";
+import { DrawingView } from "@/components/project/DrawingView";
 import { ProjectHero } from "@/components/project/ProjectHero";
 import { SheetLinks } from "@/components/project/SheetLinks";
 import { getProjectPage, getSite, PROJECT_SHEET_SLUGS } from "@/content";
@@ -112,14 +112,13 @@ export default async function ProjectPage({
         <CalloutView
           view={
             <DrawingView
+              url={sheet.view.url}
               image={sheet.view.image}
               alt={sheet.view.alt}
               schematic={sheet.view.schematic}
               route={route}
             />
           }
-          aspect={drawingAspect(sheet.view.image)}
-          url={sheet.view.url}
           caption={sheet.view.caption}
           heading={copy.calloutsHeading}
           callouts={sheet.callouts}

@@ -167,7 +167,7 @@ export type ContactDetails = {
 };
 
 export type Callout = {
-  /** Balloon position as a percentage of the screenshot's width and height */
+  /** Balloon position as a percentage of the view's width and height */
   x: number;
   y: number;
   title: L10n;
@@ -195,11 +195,12 @@ export type ProjectSheet = {
     /** Shown in the view's address bar */
     url: string;
     /**
-     * A screenshot in public/, or a placeholder until there is one. Its
-     * size sets the view's aspect ratio, so it can't shift the layout.
+     * A screenshot in public/ (16:10, shown at the view's aspect ratio so it
+     * can't shift the layout). Leave it out to show the line drawing, the
+     * default: it suits the sheet better (brief §2, Images).
      */
-    image: { src: `/${string}`; width: number; height: number } | Placeholder;
-    /** The schematic drawn while the image is a placeholder, if there is one */
+    image?: `/${string}`;
+    /** The line drawing of the product's screen */
     schematic?: "explorer" | "match";
     alt: L10n;
     caption: L10n;
@@ -213,9 +214,8 @@ export type ProjectSheet = {
 };
 
 /**
- * Which schematic drawing stands in for the project's screenshot on its
- * card, with any labels it draws. Schematics are placeholders until real
- * screenshots exist (brief §2, Images).
+ * Which line drawing the project's card shows, with any labels it draws.
+ * Drawings, not screenshots, suit the sheets (brief §2, Images).
  */
 export type Schematic =
   | { kind: "flashcard"; caption: L10n }

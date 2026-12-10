@@ -53,7 +53,7 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Motion | **Decorative only.** Linework may draw in; content never waits for animation; `prefers-reduced-motion` turns it all off | Nobody should scroll into a blank gap |
 | Interactivity | **Server Components by default.** Client components only where state is needed: theme switch, callout highlighting, contact form | Small JS bundle; a clear boundary I can explain |
 | Accessibility | **WCAG AA in both themes**, semantic headings, real `<a>` / `<button>` / `<label>`, redline focus ring, keyboard support for callouts | A frontend portfolio that fails accessibility undermines itself |
-| Images | **Real screenshots via `next/image`**, with alt text. Schematic SVGs only until screenshots exist | Schematics are placeholders, not the design |
+| Images | **Line drawings of each product's screen** (schematic SVGs) on the cards and project pages, with alt text. `next/image` stays available for a screenshot (`view.image`), but none is used | Finn's call on 2026-12-10, after trying the real screenshots: the drawings are more consistent with the engineering-drawing design |
 | Hosting | **Docker on my Hetzner VPS via Coolify**, behind the host Nginx (shared with Kanjify, Citifi, Foreigners Traverse) | I already run this setup; it's part of the story |
 | Analytics | **None, or self-hosted and cookie-free** (decided in Phase 8) | No cookie banner on a portfolio |
 | i18n library | **`next-intl`** for locale routing, typed messages and the locale proxy (`proxy.ts`, Next 16's name for middleware) | Mature and typed; less to build, so the learning goes into the content model and SEO |
