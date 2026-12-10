@@ -23,3 +23,56 @@ export function alternatesFor(path: string, locale: Locale) {
     languages: { ...languages, "x-default": path },
   };
 }
+
+/** Open Graph's locale codes: language plus region */
+const OG_LOCALES: Record<Locale, string> = { en: "en_GB", ja: "ja_JP" };
+
+/**
+ * Open Graph and Twitter card fields for one page, so a shared link shows
+ * its own title, image and alt text in its own language. The image is the
+ * og.png route beside the page, drawn at build time.
+ */
+export function socialFor({
+  path,
+  locale,
+  title,
+  description,
+  siteName,
+  imageAlt,
+}: {
+  path: string;
+  locale: Locale;
+  title: string;
+  description: string;
+  siteName: string;
+  imageAlt: string;
+}) {
+  const url = alternatesFor(path, locale).canonical;
+  const image = {
+    url: `${url}/og.png`,
+    width: 1200,
+    height: 630,
+    alt: imageAlt,
+    type: "image/png",
+  };
+  return {
+    openGraph: {
+      type: "website" as const,
+      url,
+      siteName,
+      title,
+      description,
+      locale: OG_LOCALES[locale],
+      alternateLocale: LOCALES.filter((l) => l !== locale).map(
+        (l) => OG_LOCALES[l],
+      ),
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
