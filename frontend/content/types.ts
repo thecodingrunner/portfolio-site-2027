@@ -17,6 +17,8 @@ export type SiteContent = {
     homeLabel: L10n;
     brand: L10n;
     navLabel: L10n;
+    /** The phone header's menu button, closed and open */
+    menu: { open: L10n; close: L10n };
     /** target: the id of a sheet on the home page */
     nav: { target: string; index: string; label: L10n }[];
     languageLabel: L10n;

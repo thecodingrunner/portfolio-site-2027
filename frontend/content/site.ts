@@ -22,6 +22,10 @@ export const site = assertComplete(
         ja: "フィン・モフェット　ポートフォリオ図面一式 FM-2026",
       },
       navLabel: { en: "Sheets", ja: "図面" },
+      menu: {
+        open: { en: "Menu", ja: "メニュー" },
+        close: { en: "Close", ja: "閉じる" },
+      },
       nav: [
         { target: "cover", index: "00", label: { en: "Cover", ja: "表紙" } },
         {

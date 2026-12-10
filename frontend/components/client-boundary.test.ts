@@ -3,7 +3,8 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Brief §3: 'use client' only on leaves holding UI state. A project page's
-// client JavaScript is the callout island and the two switches.
+// client JavaScript is the callout island, the two switches and the phone
+// menu's open state.
 const ROOT = join(__dirname, "..");
 
 function sources(dir: string): string[] {
@@ -17,7 +18,7 @@ function sources(dir: string): string[] {
 }
 
 describe("client components", () => {
-  it("are only the callout island and the switches", () => {
+  it("are only the callout island, the switches and the menu", () => {
     const client = ["app", "components"]
       .flatMap((d) => sources(join(ROOT, d)))
       .filter((f) => /^["']use client["']/.test(readFileSync(f, "utf8")))
@@ -25,6 +26,7 @@ describe("client components", () => {
       .sort();
     expect(client).toEqual([
       "components/project/CalloutView.tsx",
+      "components/ui/HeaderMenu.tsx",
       "components/ui/LanguageSwitch.tsx",
       "components/ui/ThemeSwitch.tsx",
     ]);

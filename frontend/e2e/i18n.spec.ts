@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./helpers";
 
 test.describe("the root redirect", () => {
   for (const [browserLocale, expected] of [
@@ -40,6 +41,7 @@ test.describe("the root redirect", () => {
     await page.goto("/");
     await expect(page).toHaveURL("/ja");
 
+    await openMenu(page);
     await page.getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL("/en");
 
@@ -52,16 +54,19 @@ test.describe("the root redirect", () => {
 test.describe("the language switch", () => {
   test("keeps you on the same project page", async ({ page }) => {
     await page.goto("/en/projects/the-arena");
+    await openMenu(page);
     await page.getByRole("link", { name: "日本語", exact: true }).click();
     await expect(page).toHaveURL("/ja/projects/the-arena");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
+    await openMenu(page);
     await page.getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL("/en/projects/the-arena");
   });
 
   test("marks the current language", async ({ page }) => {
     await page.goto("/ja");
+    await openMenu(page);
     await expect(
       page.getByRole("link", { name: "日本語", exact: true }),
     ).toHaveAttribute("aria-current", "page");
@@ -72,6 +77,7 @@ test.describe("the language switch", () => {
 
   test("links meet the 44px tap-target minimum", async ({ page }) => {
     await page.goto("/en");
+    await openMenu(page);
     for (const name of ["EN", "日本語"]) {
       const box = await page
         .getByRole("link", { name, exact: true })

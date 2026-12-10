@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMenu } from "./helpers";
 
 // A 390×844 iPhone shows about 390×660 in Safari with its toolbars up.
 test.describe("first screen on a phone", () => {
@@ -52,6 +53,7 @@ test.describe("page structure", () => {
 
   test("the header links reach each sheet", async ({ page }) => {
     await page.goto("/en");
+    await openMenu(page);
     const nav = page.getByRole("navigation", { name: "Sheets" });
     for (const id of ["cover", "about", "bom", "projects", "contact"]) {
       await expect(nav.locator(`a[href="/en#${id}"]`)).toHaveCount(1);
