@@ -19,13 +19,10 @@ export type SiteHeaderProps = {
 export function SiteHeader({ header, homeHref, locale }: SiteHeaderProps) {
   return (
     <header className="header-strip">
-      {/* The monogram is the logo, the same in both languages */}
-      <a
-        href={`${homeHref}#cover`}
-        className="mark"
-        aria-label={header.homeLabel}
-      >
-        FM
+      {/* The monogram is the logo, the same in both languages. Its name
+          starts with what's visible ("FM"), so voice control can say it. */}
+      <a href={`${homeHref}#cover`} className="mark">
+        FM<span className="sr-only">, {header.homeLabel}</span>
       </a>
       <HeaderMenu labels={header.menu}>
         <nav className="nav" aria-label={header.navLabel}>
