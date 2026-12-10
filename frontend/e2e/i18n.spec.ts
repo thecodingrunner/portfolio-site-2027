@@ -40,7 +40,7 @@ test.describe("the root redirect", () => {
     await page.goto("/");
     await expect(page).toHaveURL("/ja");
 
-    await page.getByRole("link", { name: "EN" }).click();
+    await page.getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL("/en");
 
     await page.goto("/");
@@ -52,29 +52,30 @@ test.describe("the root redirect", () => {
 test.describe("the language switch", () => {
   test("keeps you on the same project page", async ({ page }) => {
     await page.goto("/en/projects/the-arena");
-    await page.getByRole("link", { name: "日本語" }).click();
+    await page.getByRole("link", { name: "日本語", exact: true }).click();
     await expect(page).toHaveURL("/ja/projects/the-arena");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 
-    await page.getByRole("link", { name: "EN" }).click();
+    await page.getByRole("link", { name: "EN", exact: true }).click();
     await expect(page).toHaveURL("/en/projects/the-arena");
   });
 
   test("marks the current language", async ({ page }) => {
     await page.goto("/ja");
-    await expect(page.getByRole("link", { name: "日本語" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(page.getByRole("link", { name: "EN" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    await expect(
+      page.getByRole("link", { name: "日本語", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("link", { name: "EN", exact: true }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   test("links meet the 44px tap-target minimum", async ({ page }) => {
     await page.goto("/en");
     for (const name of ["EN", "日本語"]) {
-      const box = await page.getByRole("link", { name }).boundingBox();
+      const box = await page
+        .getByRole("link", { name, exact: true })
+        .boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);
     }
   });
