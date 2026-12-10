@@ -1,5 +1,6 @@
 import type { LocalizedSite } from "@/content";
 import type { Locale } from "@/lib/locale";
+import { HeaderMenu } from "./HeaderMenu";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -13,8 +14,7 @@ export type SiteHeaderProps = {
 
 /**
  * The header strip: the FM mark, links to each home sheet, and the
- * language and theme switches. On mobile the sheet links drop to a
- * scrolling row of their own.
+ * language and theme switches. On a phone they move into a menu panel.
  */
 export function SiteHeader({ header, homeHref, locale }: SiteHeaderProps) {
   return (
@@ -27,20 +27,22 @@ export function SiteHeader({ header, homeHref, locale }: SiteHeaderProps) {
       >
         FM
       </a>
-      <nav className="nav" aria-label={header.navLabel}>
-        {header.nav.map((item) => (
-          <a
-            key={item.target}
-            href={`${homeHref}#${item.target}`}
-            className="nav-link"
-          >
-            <span className="nav-index">{item.index}</span>
-            {item.label}
-          </a>
-        ))}
-      </nav>
-      <LanguageSwitch label={header.languageLabel} current={locale} />
-      <ThemeSwitch labels={{ group: header.themeLabel, ...header.themes }} />
+      <HeaderMenu labels={header.menu}>
+        <nav className="nav" aria-label={header.navLabel}>
+          {header.nav.map((item) => (
+            <a
+              key={item.target}
+              href={`${homeHref}#${item.target}`}
+              className="nav-link"
+            >
+              <span className="nav-index">{item.index}</span>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <LanguageSwitch label={header.languageLabel} current={locale} />
+        <ThemeSwitch labels={{ group: header.themeLabel, ...header.themes }} />
+      </HeaderMenu>
     </header>
   );
 }

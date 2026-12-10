@@ -5,7 +5,8 @@ import {
   ALL_CONTENT,
   getContact,
   getDrawingNumbers,
-  getProject,
+  adjacentSheets,
+  getProjectPage,
   getProjects,
   getSite,
   PROJECT_SHEET_SLUGS,
@@ -72,29 +73,25 @@ describe("project sheets", () => {
   });
 
   it("finds a project with a sheet by slug", () => {
-    const arena = getProject("the-arena", "ja");
+    const arena = getProjectPage("the-arena", "ja")?.project;
     expect(arena?.name).toBe("The Arena");
     expect(arena?.sheet.stamp).toBe("検討図 — 製作不可");
-  });
-
-  it("returns undefined for an unknown slug or one without a sheet", () => {
-    expect(getProject("nope", "en")).toBeUndefined();
-    expect(getProject("kanjify", "en")).toBeUndefined();
   });
 
   it.each(PROJECT_SHEET_SLUGS)(
     "%s keeps to the design system's limit of 5 callouts per view",
     (slug) => {
-      expect(getProject(slug, "en")?.sheet.callouts.length).toBeLessThanOrEqual(
-        5,
-      );
+      expect(
+        getProjectPage(slug, "en")?.project.sheet.callouts.length,
+      ).toBeLessThanOrEqual(5);
     },
   );
 
   it.each(PROJECT_SHEET_SLUGS)(
     "%s places every balloon inside the view (0–100%%)",
     (slug) => {
-      for (const { x, y } of getProject(slug, "en")?.sheet.callouts ?? []) {
+      for (const { x, y } of getProjectPage(slug, "en")?.project.sheet
+        .callouts ?? []) {
         expect(x).toBeGreaterThanOrEqual(0);
         expect(x).toBeLessThanOrEqual(100);
         expect(y).toBeGreaterThanOrEqual(0);
@@ -145,5 +142,86 @@ describe("derived values for the home page", () => {
       projects: "FM-03–06",
       contact: "FM-07",
     });
+  });
+});
+
+describe("getProjectPage", () => {
+  it("labels the sheet and kicker from the register", () => {
+    const page = getProjectPage("foreigners-traverse", "en");
+    expect(page?.sheetLabel).toBe("Sheet 04 of 07 — Project");
+    expect(page?.kicker).toBe("Dwg FM-04 · Bilingual travel journal · 2026");
+    expect(getProjectPage("foreigners-traverse", "ja")?.sheetLabel).toBe(
+      "図面 04／07 — 制作実績",
+    );
+  });
+
+  it("links the neighbouring sheets: a page if it has one, else its card", () => {
+    const page = getProjectPage("foreigners-traverse", "en");
+    expect(page?.prev).toEqual({
+      label: "Sheet 03",
+      name: "Kanjify",
+      href: "/en#kanjify",
+    });
+    expect(page?.next).toEqual({
+      label: "Sheet 05",
+      name: "Citifi",
+      href: "/en#citifi",
+    });
+  });
+
+  it("follows the last project with the contact sheet", () => {
+    expect(getProjectPage("the-arena", "ja")?.next).toEqual({
+      label: "図面 07",
+      name: "お問い合わせ",
+      href: "/ja#contact",
+    });
+  });
+
+  it("uses the project's own live-button label, or the usual one", () => {
+    expect(getProjectPage("the-arena", "en")?.liveLabel).toBe("Play");
+    expect(getProjectPage("foreigners-traverse", "en")?.liveLabel).toBe(
+      "Live site",
+    );
+  });
+
+  it("drops a repository link that is still a placeholder", () => {
+    expect(getProjectPage("foreigners-traverse", "en")?.repoHref).toBe(
+      "https://github.com/thecodingrunner/foreigners-traverse",
+    );
+  });
+
+  it("builds a page for every project with a sheet, from content alone", () => {
+    for (const locale of LOCALES) {
+      for (const slug of PROJECT_SHEET_SLUGS) {
+        expect(getProjectPage(slug, locale)?.project.slug).toBe(slug);
+      }
+    }
+  });
+
+  it("returns undefined for an unknown slug or one without a sheet", () => {
+    expect(getProjectPage("nope", "en")).toBeUndefined();
+    expect(getProjectPage("kanjify", "en")).toBeUndefined();
+  });
+});
+
+describe("adjacentSheets", () => {
+  const ends = {
+    before: { label: "Sheet 02", name: "Parts", href: "/en#bom" },
+    after: { label: "Sheet 07", name: "Contact", href: "/en#contact" },
+  };
+  const sheets = ["a", "b", "c"].map((name) => ({
+    label: name,
+    name,
+    href: `#${name}`,
+  }));
+
+  it("puts the sheet before the register ahead of the first project", () => {
+    expect(adjacentSheets(sheets, 0, ends).prev).toBe(ends.before);
+    expect(adjacentSheets(sheets, 0, ends).next).toBe(sheets[1]);
+  });
+
+  it("puts the sheet after the register behind the last project", () => {
+    expect(adjacentSheets(sheets, 2, ends).prev).toBe(sheets[1]);
+    expect(adjacentSheets(sheets, 2, ends).next).toBe(ends.after);
   });
 });

@@ -157,6 +157,9 @@
   --container-measure: 62ch;
   --container-lead: 46ch;
 
+  /* A project's drawing view and its screenshot: aspect-view */
+  --aspect-view: 16 / 10;
+
   /* Square corners everywhere; rounded-full for balloons and markers only */
   --radius-*: initial;
   --radius-full: 9999px;
@@ -320,11 +323,43 @@
       @apply gap-x-2.5 gap-y-1.5 px-3 py-1.5;
     }
   }
-  /* Sheet links. On mobile they drop to their own scrolling row */
+  /* Sheet links, in the strip; in the menu panel on a phone, one per row */
   .nav {
     @apply flex flex-1 flex-wrap gap-0.5;
     @variant @max-narrow {
-      @apply order-last basis-full flex-nowrap overflow-x-auto border-t border-rule pt-1;
+      @apply flex-none flex-col border-b border-rule pb-3;
+    }
+  }
+  /* The phone header's Menu button; hidden on wider screens */
+  .menu-toggle {
+    @apply relative z-50 ml-auto inline-flex min-h-tap cursor-pointer items-center gap-2 border-draft border-line bg-paper px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink uppercase;
+    @variant @narrow {
+      @apply hidden;
+    }
+  }
+  /* Holds the links and switches. On wider screens it steps aside
+     (display: contents) so they sit in the strip; on a phone it's a panel
+     from the right, out of sight and out of the tab order until opened. */
+  .header-menu {
+    @apply contents;
+    @variant @max-narrow {
+      /* 85vw: the panel never covers the whole page, so it reads as a panel */
+      @apply invisible fixed inset-y-0 right-0 z-40 flex w-80 max-w-[85vw] translate-x-full flex-col items-start gap-5 overflow-y-auto border-l-[1.5px] border-line bg-paper px-4 pt-18 pb-6;
+      /* Closing hides it only once it has slid away; opening shows it at
+         once, so focus can move into it straight away */
+      transition:
+        translate 0.2s ease,
+        visibility 0s linear 0.2s;
+      &[data-open="true"] {
+        @apply visible translate-x-0;
+        transition: translate 0.2s ease;
+      }
+    }
+  }
+  .menu-backdrop {
+    @apply fixed inset-0 z-30 bg-ink/30;
+    @variant @narrow {
+      @apply hidden;
     }
   }
   .mark {
@@ -607,6 +642,30 @@
     &:focus-within .leader,
     &.callout-active .leader {
       @apply w-12 bg-red;
+    }
+  }
+
+  /* Previous / next sheet, at the foot of a project page */
+  .sheet-link {
+    @apply flex min-h-22 flex-col gap-1 border-draft border-line px-4 py-3.5 text-ink no-underline;
+    &:hover,
+    &:focus-visible {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--color-tint) 0 2px,
+        transparent 2px 5px
+      );
+      box-shadow: 3px 2px 0 -1px var(--color-rule);
+    }
+    &:hover {
+      outline: 1px solid var(--color-muted);
+      outline-offset: -1px;
+    }
+  }
+  .sheet-link-title {
+    @apply text-lg font-semibold;
+    .sheet-link:hover & {
+      @apply text-red-text underline decoration-red;
     }
   }
 

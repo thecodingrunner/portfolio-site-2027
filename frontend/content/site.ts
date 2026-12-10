@@ -22,6 +22,10 @@ export const site = assertComplete(
         ja: "フィン・モフェット　ポートフォリオ図面一式 FM-2026",
       },
       navLabel: { en: "Sheets", ja: "図面" },
+      menu: {
+        open: { en: "Menu", ja: "メニュー" },
+        close: { en: "Close", ja: "閉じる" },
+      },
       nav: [
         { target: "cover", index: "00", label: { en: "Cover", ja: "表紙" } },
         {
@@ -499,6 +503,33 @@ export const site = assertComplete(
         en: "Message sent. Thank you.",
         ja: "送信しました。ありがとうございます。",
       },
+    },
+    // English from the project-page canvas. The canvas has no Japanese for
+    // these labels; they follow the home page's vocabulary (図面, 改訂).
+    projectPage: {
+      allProjects: { en: "All projects", ja: "制作実績一覧" },
+      sheetLabel: {
+        en: "Sheet {sheet} of {total} — Project",
+        ja: "図面 {sheet}／{total} — 制作実績",
+      },
+      dwgWord: { en: "Dwg", ja: "図面" },
+      caseStudyLink: { en: "Case study", ja: "事例詳細" },
+      calloutsHeading: { en: "Callouts", ja: "注記" },
+      caseStudyHeading: { en: "Case study", ja: "事例詳細" },
+      pao: {
+        problem: { en: "Problem", ja: "課題" },
+        approach: { en: "Approach", ja: "手法" },
+        outcome: { en: "Outcome", ja: "成果" },
+      },
+      dataTitle: { en: "Project data", ja: "プロジェクト概要" },
+      decisionsHeading: { en: "Key decisions", ja: "主な設計判断" },
+      decisionsTag: { en: "Revision notes", ja: "改訂メモ" },
+      decisionColumns: {
+        no: { en: "No.", ja: "番号" },
+        decision: { en: "Decision", ja: "判断" },
+        why: { en: "Why", ja: "理由" },
+      },
+      adjacentLabel: { en: "Adjacent sheets", ja: "前後の図面" },
     },
     footer: {
       copyright: both("© 2026 Finn Moffett"),

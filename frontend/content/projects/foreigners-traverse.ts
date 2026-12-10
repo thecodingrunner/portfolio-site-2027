@@ -49,6 +49,7 @@ export const foreignersTraverse = {
     view: {
       url: "foreigners-traverse.com/en/explore/9",
       image: "[SCREENSHOT]",
+      schematic: "explorer",
       alt: {
         en: "Schematic of the 3D explorer: a stage panel on the left, stylised terrain with the route draped over it, and a playback timeline along the bottom.",
         ja: "[JA: FT-VIEW-ALT]",

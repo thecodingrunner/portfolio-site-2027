@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openMenu } from "./helpers";
 
 // Page ground colours (--fm-paper in globals.css), as computed styles report them.
 const PAPER_BG = "rgb(244, 241, 232)";
@@ -41,6 +42,7 @@ test("picking a theme applies it, marks it pressed, and survives a reload", asyn
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/en");
+  await openMenu(page);
   const blueprint = themeButton(page, "Blueprint");
   const paper = themeButton(page, "Paper");
 
@@ -57,6 +59,7 @@ test("picking a theme applies it, marks it pressed, and survives a reload", asyn
 
   await page.reload();
   await expect(html(page)).toHaveAttribute("data-theme", "blueprint");
+  await openMenu(page);
   await expect(blueprint).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -67,6 +70,8 @@ test("a choice made in one tab is applied in another", async ({ context }) => {
   await second.emulateMedia({ colorScheme: "light" });
   await first.goto("/en");
   await second.goto("/en");
+  await openMenu(first);
+  await openMenu(second);
   await expect(themeButton(second, "Paper")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -83,6 +88,7 @@ test("a choice made in one tab is applied in another", async ({ context }) => {
 
 test("the Japanese switch uses Japanese labels", async ({ page }) => {
   await page.goto("/ja");
+  await openMenu(page);
   const group = page.getByRole("group", { name: "テーマ" });
   await expect(group.getByRole("button", { name: "製図用紙" })).toBeVisible();
   await expect(group.getByRole("button", { name: "青図" })).toBeVisible();
@@ -90,6 +96,7 @@ test("the Japanese switch uses Japanese labels", async ({ page }) => {
 
 test("theme buttons meet the 44px tap-target minimum", async ({ page }) => {
   await page.goto("/en");
+  await openMenu(page);
   for (const name of ["Paper", "Blueprint"]) {
     const box = await themeButton(page, name).boundingBox();
     expect(box?.height).toBeGreaterThanOrEqual(44);
