@@ -35,7 +35,7 @@ export default async function LocaleLayout({
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
         {/* Using an inline script rather than next/script so that the theme 
-        can be set before the first render, not just the first hydration */}
+        can be set before the first paint, not just the first hydration */}
         <script
           dangerouslySetInnerHTML={{
             __html: themeScript(),
