@@ -46,6 +46,9 @@ export function DrawingView({
       fill
       // The view is 8/12 of the sheet on desktop, full width on mobile
       sizes="(min-width: 820px) 66vw, 100vw"
+      // View A is the sheet's main picture and usually its largest paint,
+      // so it loads up front rather than lazily
+      preload
       className="object-cover"
     />
   );

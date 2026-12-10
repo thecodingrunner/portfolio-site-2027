@@ -285,14 +285,16 @@
     color: var(--color-on-btn);
   }
 
-  /* Decorative motion only, and none at all when asked */
+  /* Decorative motion only, and none at all when asked. `none`, not a
+     tiny duration: a scroll-driven animation ignores its duration, so the
+     linework would still move with the scroll. Everything is written in
+     its finished state, so removing the motion removes nothing else. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      animation: none !important;
+      transition: none !important;
       scroll-behavior: auto !important;
     }
   }

@@ -196,7 +196,7 @@ export const site = assertComplete(
             ja: "工学修士（機械工学）",
           },
           where: { en: "University of Bristol", ja: "ブリストル大学" },
-          date: "[YEAR]",
+          date: "2023",
         },
         {
           rev: "B",
@@ -217,7 +217,7 @@ export const site = assertComplete(
             ja: "フルスタック開発ブートキャンプ修了",
           },
           where: { en: "Northcoders", ja: "Northcoders（英国）" },
-          date: "[YEAR]",
+          date: "2024",
         },
         {
           rev: "D",

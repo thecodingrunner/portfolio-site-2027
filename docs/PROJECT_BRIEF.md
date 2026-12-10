@@ -75,6 +75,11 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Client IP | **The X-Forwarded-For entry `TRUSTED_PROXY_HOPS` from the end** (default 1) | Entries before our own proxies' can be forged by the client. The right count depends on the deployed chain (host Nginx, Coolify's proxy): check it in Phase 8 |
 | Form messages in Japanese | **Written in the form's です・ます tone** (入力してください。 …) | Interface text, like the project-page labels; to be confirmed by a Japanese reader with Phase 4 |
 | Unknown project slugs | **404 from the proxy**, which rewrites `/{locale}/projects/<unknown>` to a path with no route | Under partial prerendering an unknown slug is served from the prerendered shell with `200` already sent, so `notFound()` in the page can only add `noindex` |
+| Reduced motion | **`animation: none` and `transition: none`** under `prefers-reduced-motion`, not a near-zero duration | Scroll-driven animations ignore duration, so a shortened one still moves with the scroll |
+| Share images | **Route handlers at `…/og.png`** (`next/og`), with `generateStaticParams` over locales × project sheets, instead of the `opengraph-image.tsx` convention | Under `cacheComponents` the convention's images aren't prerendered, so they'd fetch fonts and read `globals.css` at request time in the standalone build. The handlers are built once; `socialFor` in `lib/metadata.ts` points the metadata at them |
+| Share-image fonts | **Fetched from Google Fonts at build** with `text=` (TrueType, as Satori needs); colours parsed from `globals.css` | Only the glyphs an image uses, and the images stay in step with the tokens |
+| Japanese web font | **A self-hosted subset of IBM Plex Sans JP** (`assets/fonts/`, about 60 KB a weight) holding only the content's characters, served with `next/font/local`, not preloaded. `npm run fonts:ja` rebuilds it; a test fails if content uses a character the subset lacks | From Google it's ~360 unicode-range slices, ~100 KB of render-blocking `@font-face` CSS on every page, English included |
+| Sitemap dates | **No `lastModified`** | There's no true per-page date without tracking one, and a wrong date is worse than none |
 
 ### Stack (defaults: use these unless Finn says otherwise)
 
@@ -83,7 +88,7 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Validation | Zod, shared by the contact form's client and server |
 | Email | Resend, called from the Server Action. The API key lives only in a server environment variable (Coolify) |
 | Testing | Vitest for pure logic (content helpers, validation); Playwright for a few end-to-end checks; axe for accessibility |
-| Fonts | `next/font/google` for IBM Plex Mono, Plex Sans and Plex Sans JP |
+| Fonts | `next/font/google` for IBM Plex Mono and Plex Sans; Plex Sans JP self-hosted as a content subset (see Japanese web font in §2) |
 | Deploy | Multi-stage Dockerfile with Next.js `output: 'standalone'` |
 
 ---
@@ -95,8 +100,13 @@ app/
  ├─ [locale]/                  ← "en" | "ja", statically generated for both
  │   ├─ layout.tsx             ← <html lang>, fonts, theme script, header strip
  │   ├─ page.tsx               ← Home: Sheets 00–07
- │   └─ projects/[slug]/page.tsx  ← Project sheet template
+ │   ├─ og.png/route.tsx       ← the home page's share image, built per locale
+ │   └─ projects/[slug]/
+ │       ├─ page.tsx           ← Project sheet template
+ │       └─ og.png/route.tsx   ← each project's share image, built per locale
  ├─ actions/contact.ts         ← Server Action: spam checks → rate-limit → validate → send email
+ ├─ sitemap.ts · robots.ts     ← every page in both locales, with hreflang alternates
+ ├─ fonts.ts                   ← next/font: Plex Sans and Mono from Google, Plex Sans JP local
  └─ (no other server code)
 
 components/
@@ -106,6 +116,7 @@ components/
  │             · ContactForm (client)
  ├─ project/   ProjectCard · ProjectSchematic · ProjectHero · DrawingView · ViewSchematic
  │             · CalloutView (client) · Balloon · CaseStudy · SheetLinks
+ ├─ og/        ShareCard (Satori JSX) · shareCards (content per page) · shareImage
  └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch (client)
                · HeaderMenu (client) · SiteHeader · SiteFooter
 
@@ -120,12 +131,16 @@ i18n/routing.ts ← next-intl routing config, used by the proxy
 proxy.ts        ← locale redirect and cookie; 404 for unknown project slugs
 scripts/        ← check-placeholders.ts (npm run check:placeholders)
                   check-client-bundle.ts (npm run check:bundle: no secrets in client JS)
+                  build-ja-font.ts (npm run fonts:ja: rebuild the Japanese font subset)
+assets/fonts/   ← the Plex Sans JP subset (woff2 per weight) and its character list
 .env.example    ← the contact form's server settings (Resend key, addresses, proxy hops)
 
 lib/          ← plain TypeScript shared by routes and components (no JSX, no
                 route-specific code): theme constants, locale helpers, the
                 Placeholder type, the contact schema, spam checks, rate
-                limiter and client-IP parsing. Client-safe by default; a
+                limiter, client-IP parsing, metadata helpers (socialFor),
+                theme-token parsing and font helpers for the share images
+                and the Japanese subset. Client-safe by default; a
                 server-only module marks itself with `import 'server-only'`
                 (email.server.ts, which holds the Resend key).
 
@@ -232,7 +247,7 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 | **Callout positions** | Stored as percentages in the project's content module, next to the screenshot path and its width and height. Replacing a screenshot means re-checking its callouts (a Phase 5 done-when item covers this) | No extra tooling for 2 pages × ≤ 5 callouts |
 | **Contact form spam** | A honeypot field, a minimum time-to-submit (about 3 s, from a timestamp field), and an in-memory per-IP rate limit (for example, 5 per 10 minutes) keyed on Nginx's `X-Forwarded-For`. No Turnstile at launch; add it if spam gets through | One container on one VPS, so in-memory state is fine (it resets on restart). No third-party script and no cookies |
 | **Draw-in animation** | CSS only: scroll-driven animations inside `@supports (animation-timeline: view())`. Browsers without support just show the finished linework. Everything is off under `prefers-reduced-motion` | No JavaScript, and nothing can be left hidden if the animation never runs |
-| **Open Graph images** | Generated at build time with `opengraph-image.tsx` (`next/og`) per page and locale, using Plex fonts (Plex Sans JP for `/ja`) | Stays in step with content and titles automatically |
+| **Open Graph images** | Generated at build time with `next/og` per page and locale, using Plex fonts (Plex Sans JP for `/ja`). Built as `og.png` route handlers, not `opengraph-image.tsx` (see Share images in §2) | Stays in step with content and titles automatically |
 | **Analytics** | None at launch. Revisit after launch (self-hosted Umami on the VPS if needed) | No cookie banner and nothing extra to run |
 | **CV PDFs** | Maintained by hand, stored at `public/cv/finn-moffett-cv-{en,ja}.pdf` | Generating a well-typeset PDF from content is a project of its own |
 
@@ -436,10 +451,23 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Learning focus:** progressive enhancement for animation, accessibility testing beyond automated tools, Core Web Vitals.
 
 **Done when:**
-- [ ] No content is hidden or delayed by animation, and reduced motion turns all motion off
+- [x] No content is hidden or delayed by animation, and reduced motion turns all motion off
+  *Only the cover's draw-in linework and the dimension line animate, and both start finished in the markup; reduced motion sets `animation`/`transition` to `none` (`e2e/motion.spec.ts`: no running animations at all under reduced motion).*
 - [ ] axe reports no violations; the site is fully usable by keyboard and screen reader
+  *axe: no violations (WCAG 2.2 AA + best practice) on all six pages in both themes, the open phone menu and the form showing errors (`e2e/a11y.spec.ts`, 28 checks). Still to do: Finn's manual keyboard and NVDA pass in both locales.*
 - [ ] Lighthouse mobile scores are high across the board (record the numbers)
-- [ ] Sharing a page link shows the right title and image in each language
+  *Local, 2026-12-10, production build, Lighthouse 12 mobile (simulated slow 4G, 4× CPU), median of 2–3 runs:*
+
+  | Page | Perf | A11y | Best pr. | SEO | FCP | LCP | TBT | CLS |
+  |---|---|---|---|---|---|---|---|---|
+  | `/en` | 58 | 100 | 100 | 100 | 1.9 s | 4.3 s | 1,530 ms | 0 |
+  | `/ja` | 54 | 100 | 100 | 100 | 2.0 s | 4.3 s | 2,280 ms | 0 |
+  | `/en/projects/foreigners-traverse` | 72 | 100 | 100 | 100 | 1.0 s | 2.5 s | 1,350 ms | 0 |
+  | `/ja/projects/the-arena` | 77 | 100 | 100 | 100 | 1.6 s | 2.4 s | 830 ms | 0 |
+
+  *Fixed on the way: the Japanese font's ~100 KB of render-blocking `@font-face` CSS on every page (now a self-hosted subset; all CSS went from 333 KB to 50 KB), and View A being lazy-loaded though it's the project pages' largest paint. Performance is held back by blocking time, and these local runs overstate it: the machine was under load (single runs varied 53–77 on one page), and an unthrottled full relayout of `/ja` takes ~8 ms. Re-measure on the deployed site with PageSpeed Insights in Phase 8 and tick this box then.*
+- [x] Sharing a page link shows the right title and image in each language
+  *Every page and locale has Open Graph and Twitter card metadata in its language and a 1200×630 share image built at build time (`…/og.png`); `e2e/sharing.spec.ts` checks the tags, that each image is served as PNG, and the sitemap and robots.txt.*
 
 ---
 

@@ -1,8 +1,5 @@
-import {
-  IBM_Plex_Mono,
-  IBM_Plex_Sans,
-  IBM_Plex_Sans_JP,
-} from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 // Each font exposes a CSS variable that globals.css reads in its @theme
 // font stacks (--font-sans, --font-mono, --font-ja).
@@ -20,12 +17,17 @@ export const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
-// Google serves Japanese glyphs as many unicode-range slices, and there is
-// no "japanese" subset to preload. With preload off, the browser downloads
-// only the slices covering characters actually on the page, so English
-// pages fetch none.
-export const plexJp = IBM_Plex_Sans_JP({
-  weight: ["400", "500", "600"],
+// Self-hosted as a subset of only the characters in the content (see
+// lib/font-subset.ts; `npm run fonts:ja` rebuilds it). From Google it would
+// be ~360 unicode-range slices: ~100 KB of render-blocking @font-face CSS on
+// every page. Not preloaded: English pages never use it, and the browser
+// downloads it only when a page has Japanese text.
+export const plexJp = localFont({
+  src: [
+    { path: "../assets/fonts/plex-sans-jp-400.woff2", weight: "400" },
+    { path: "../assets/fonts/plex-sans-jp-500.woff2", weight: "500" },
+    { path: "../assets/fonts/plex-sans-jp-600.woff2", weight: "600" },
+  ],
   variable: "--font-plex-jp",
   preload: false,
 });

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:placeholders": "tsx scripts/check-placeholders.ts",
-    "check:bundle": "tsx scripts/check-client-bundle.ts"
+    "check:bundle": "tsx scripts/check-client-bundle.ts",
+    "fonts:ja": "tsx scripts/build-ja-font.ts"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -25,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.3",

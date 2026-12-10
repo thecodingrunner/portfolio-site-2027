@@ -8,6 +8,7 @@ import { FlowDiagram } from "@/components/data/FlowDiagram";
 import { SectionMarker } from "@/components/drawing/SectionMarker";
 import { SheetFrame } from "@/components/drawing/SheetFrame";
 import { TitleBlock } from "@/components/drawing/TitleBlock";
+import { projectShareCard } from "@/components/og/shareCards";
 import { CalloutView } from "@/components/project/CalloutView";
 import { CaseStudy } from "@/components/project/CaseStudy";
 import { DrawingView, drawingAspect } from "@/components/project/DrawingView";
@@ -15,7 +16,7 @@ import { ProjectHero } from "@/components/project/ProjectHero";
 import { SheetLinks } from "@/components/project/SheetLinks";
 import { getProjectPage, getSite, PROJECT_SHEET_SLUGS } from "@/content";
 import { isLocale } from "@/lib/locale";
-import { alternatesFor } from "@/lib/metadata";
+import { alternatesFor, socialFor } from "@/lib/metadata";
 
 // One page per project that has a sheet, in each locale (the layout's
 // params). Never empty: cacheComponents needs at least one param.
@@ -30,10 +31,21 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const page = getProjectPage(slug, locale);
   if (!page) return {};
+  const site = getSite(locale);
+  const title = `${page.project.name} · ${site.meta.title}`;
+  const path = `/projects/${slug}`;
   return {
-    title: `${page.project.name} · ${getSite(locale).meta.title}`,
+    title,
     description: page.project.summary,
-    alternates: alternatesFor(`/projects/${slug}`, locale),
+    alternates: alternatesFor(path, locale),
+    ...socialFor({
+      path,
+      locale,
+      title,
+      description: page.project.summary,
+      siteName: site.cover.name,
+      imageAlt: projectShareCard(slug, locale)?.alt ?? page.project.name,
+    }),
   };
 }
 

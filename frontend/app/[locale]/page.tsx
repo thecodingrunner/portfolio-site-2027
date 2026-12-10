@@ -5,20 +5,30 @@ import { notFound } from "next/navigation";
 import { AboutSheet } from "@/components/home/AboutSheet";
 import { BomSheet } from "@/components/home/BomSheet";
 import { ContactSheet } from "@/components/home/ContactSheet";
+import { homeShareCard } from "@/components/og/shareCards";
 import { CoverSheet } from "@/components/home/CoverSheet";
 import { ProjectsSheet } from "@/components/home/ProjectsSheet";
 import { getContact, getDrawingNumbers, getProjects, getSite } from "@/content";
 import { isLocale } from "@/lib/locale";
-import { alternatesFor } from "@/lib/metadata";
+import { alternatesFor, socialFor } from "@/lib/metadata";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
+  const { meta, cover } = getSite(locale);
   return {
-    title: getSite(locale).meta.title,
+    title: meta.title,
     alternates: alternatesFor("/", locale),
+    ...socialFor({
+      path: "/",
+      locale,
+      title: meta.title,
+      description: meta.description,
+      siteName: cover.name,
+      imageAlt: homeShareCard(locale).alt,
+    }),
   };
 }
 
