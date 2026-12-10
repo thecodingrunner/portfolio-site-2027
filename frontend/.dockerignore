@@ -1,0 +1,12 @@
+# Kept out of the Docker build context: secrets, local builds and test output.
+# The server's settings come from Coolify's environment, never a baked-in file.
+.env*
+!.env.example
+node_modules
+.next
+test-results
+playwright-report
+coverage
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore

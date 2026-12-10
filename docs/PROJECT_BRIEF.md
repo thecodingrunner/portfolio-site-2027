@@ -53,7 +53,7 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Motion | **Decorative only.** Linework may draw in; content never waits for animation; `prefers-reduced-motion` turns it all off | Nobody should scroll into a blank gap |
 | Interactivity | **Server Components by default.** Client components only where state is needed: theme switch, callout highlighting, contact form | Small JS bundle; a clear boundary I can explain |
 | Accessibility | **WCAG AA in both themes**, semantic headings, real `<a>` / `<button>` / `<label>`, redline focus ring, keyboard support for callouts | A frontend portfolio that fails accessibility undermines itself |
-| Images | **Real screenshots via `next/image`**, with alt text. Schematic SVGs only until screenshots exist | Schematics are placeholders, not the design |
+| Images | **Line drawings of each product's screen** (schematic SVGs) on the cards and project pages, with alt text. `next/image` stays available for a screenshot (`view.image`), but none is used | Finn's call on 2026-12-10, after trying the real screenshots: the drawings are more consistent with the engineering-drawing design |
 | Hosting | **Docker on my Hetzner VPS via Coolify**, behind the host Nginx (shared with Kanjify, Citifi, Foreigners Traverse) | I already run this setup; it's part of the story |
 | Analytics | **None, or self-hosted and cookie-free** (decided in Phase 8) | No cookie banner on a portfolio |
 | i18n library | **`next-intl`** for locale routing, typed messages and the locale proxy (`proxy.ts`, Next 16's name for middleware) | Mature and typed; less to build, so the learning goes into the content model and SEO |
@@ -80,6 +80,8 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Share-image fonts | **Fetched from Google Fonts at build** with `text=` (TrueType, as Satori needs); colours parsed from `globals.css` | Only the glyphs an image uses, and the images stay in step with the tokens |
 | Japanese web font | **A self-hosted subset of IBM Plex Sans JP** (`assets/fonts/`, about 60 KB a weight) holding only the content's characters, served with `next/font/local`, not preloaded. `npm run fonts:ja` rebuilds it; a test fails if content uses a character the subset lacks | From Google it's ~360 unicode-range slices, ~100 KB of render-blocking `@font-face` CSS on every page, English included |
 | Sitemap dates | **No `lastModified`** | There's no true per-page date without tracking one, and a wrong date is worse than none |
+| Container base | **`node:24-slim` (Debian)**, three stages, the run stage as the image's `node` user, with a `HEALTHCHECK` on `/en` | sharp (`next/image`) is happier on glibc than Alpine's musl; the health check lets Coolify refuse a broken deploy |
+| Caching headers | **Next's own**, nothing added in Nginx. Hashed assets are immutable for a year, optimised images 4 hours, pages `s-maxage` only (browsers revalidate). The app adds `X-Accel-Buffering: no` | Next's defaults are right for prerendered pages; an Nginx `expires` would override them. The header stops Nginx buffering streamed pages |
 
 ### Stack (defaults: use these unless Finn says otherwise)
 
@@ -129,6 +131,7 @@ content/
 
 i18n/routing.ts ← next-intl routing config, used by the proxy
 proxy.ts        ← locale redirect and cookie; 404 for unknown project slugs
+Dockerfile      ← standalone server image (deploy steps: docs/DEPLOY.md)
 scripts/        ← check-placeholders.ts (npm run check:placeholders)
                   check-client-bundle.ts (npm run check:bundle: no secrets in client JS)
                   build-ja-font.ts (npm run fonts:ja: rebuild the Japanese font subset)
@@ -479,9 +482,13 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 
 **Done when:**
 - [ ] finnmoffett.com serves both locales over HTTPS with correct caching headers
+  *Repo side ready: `frontend/Dockerfile` (standalone output), built and run locally. Every route, the `/` redirect, the 404, share images, sitemap and robots answer correctly, and the headers are as listed in `docs/DEPLOY.md` §3. Coolify, Nginx and TLS follow `docs/DEPLOY.md`.*
 - [ ] The placeholder check is empty
-- [ ] A failed email send shows a useful error, not a crash
+  *159 left on 2026-12-10, mostly the `[JA: …]` project copy; also the CV PDFs in `public/cv/`.*
+- [x] A failed email send shows a useful error, not a crash
+  *`lib/email.server.test.ts`: Resend erroring, unreachable, timing out, or a missing setting all resolve to a failure without throwing, and nothing personal is logged. In the container with no settings, the form says "Your message couldn't be sent. Please try again in a moment." (and the Japanese equivalent) and keeps what was typed.*
 - [ ] I can roll back a bad deploy in under five minutes, and have done it once
+  *Steps in `docs/DEPLOY.md` §5; to do on the VPS.*
 
 ---
 

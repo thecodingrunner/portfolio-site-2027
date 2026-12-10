@@ -48,14 +48,9 @@ export const foreignersTraverse = {
     },
     view: {
       url: "foreigners-traverse.com/en/explore/9",
-      image: {
-        src: "/projects/foreigners-traverse/view-a.png",
-        width: 2838,
-        height: 1416,
-      },
       schematic: "explorer",
       alt: {
-        en: "The 3D explorer in orbit mode: shaded terrain around Fukuoka with the route dotted across it, a day panel on the right (Day 1 of 41, Bristol to London, 0 km so far, the day's journal entry), and a playback bar along the bottom with the elevation profile and region names.",
+        en: "Schematic of the 3D explorer: a stage panel on the left, stylised terrain with the route draped over it, and a playback timeline along the bottom.",
         ja: "[JA: FT-VIEW-ALT]",
       },
       caption: {
@@ -63,11 +58,11 @@ export const foreignersTraverse = {
         ja: "[JA: FT-VIEW-CAPTION]",
       },
     },
-    // Balloon positions are percentages of the screenshot (brief §8)
+    // Balloon positions are percentages of the view (brief §8)
     callouts: [
       {
-        x: 69.2,
-        y: 47,
+        x: 28,
+        y: 30,
         title: { en: "HTML first, 3D last", ja: "[JA: FT-CALLOUT-1-TITLE]" },
         text: {
           en: "The stage panel and timeline are server-rendered and work without WebGL. /explore/9 renders correctly before any JavaScript runs.",
@@ -75,8 +70,8 @@ export const foreignersTraverse = {
         },
       },
       {
-        x: 55,
-        y: 62,
+        x: 76,
+        y: 26,
         title: { en: "3D only renders state", ja: "[JA: FT-CALLOUT-2-TITLE]" },
         text: {
           en: "The Three.js canvas is client-only and lazy-loaded. It subscribes to a Zustand store and holds no app logic, so it can be swapped or turned off.",
@@ -84,8 +79,8 @@ export const foreignersTraverse = {
         },
       },
       {
-        x: 25,
-        y: 88,
+        x: 53.5,
+        y: 84,
         title: {
           en: "Playback is a distance lookup",
           ja: "[JA: FT-CALLOUT-3-TITLE]",
@@ -96,8 +91,8 @@ export const foreignersTraverse = {
         },
       },
       {
-        x: 41,
-        y: 37,
+        x: 44,
+        y: 57,
         title: { en: "Shader, not textures", ja: "[JA: FT-CALLOUT-4-TITLE]" },
         text: {
           en: "A second heightmap channel stores each pixel’s distance from the route. The terrain shader uses it to draw halo bands, coloured from the site’s design tokens.",
@@ -105,8 +100,8 @@ export const foreignersTraverse = {
         },
       },
       {
-        x: 38,
-        y: 83.6,
+        x: 36,
+        y: 3.5,
         title: {
           en: "No refetch between stages",
           ja: "[JA: FT-CALLOUT-5-TITLE]",
