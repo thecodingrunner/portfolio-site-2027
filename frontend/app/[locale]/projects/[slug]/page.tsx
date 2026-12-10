@@ -10,5 +10,9 @@ export default async function ProjectPage({
   params,
 }: PageProps<"/[locale]/projects/[slug]">) {
   const { slug } = await params;
-  return <main>Project sheet — {slug}</main>;
+  return (
+    <main className="page">
+      <p className="label">[PROJECT SHEET: {slug}]</p>
+    </main>
+  );
 }

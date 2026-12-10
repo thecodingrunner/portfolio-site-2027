@@ -32,12 +32,13 @@
 
 /* Raw colour values per theme. Components and utilities read these through
    the --color-* tokens below, so switching data-theme recolours everything.
-   Contrast ratios are against the theme's paper colour. */
+   Contrast ratios are against the theme's paper colour (on-btn: against btn),
+   computed by app/design-tokens.test.ts, which fails below AA (4.5:1). */
 :root,
 [data-theme="paper"] {
   color-scheme: light;
   --fm-paper: #f4f1e8; /* ground; sheets are solid paper        */
-  --fm-ink: #1f3a5f; /* text + linework           10.4:1      */
+  --fm-ink: #1f3a5f; /* text + linework           10.2:1      */
   --fm-muted: #4a5f7a; /* secondary text, labels     5.8:1      */
   --fm-line: #1f3a5f; /* borders, rules under headers          */
   --fm-rule: rgb(31 58 95 / 0.28); /* hairline row dividers (decorative)    */
@@ -45,7 +46,7 @@
   --fm-grid: rgb(31 58 95 / 0.045); /* 24px grid, outside sheets only        */
   --fm-hatch: rgb(31 58 95 / 0.14); /* 45° hatching, never under text        */
   --fm-red: #c8412b; /* strokes/fills only (4.4:1 — not text) */
-  --fm-red-text: #b23a22; /* red as text                5.2:1      */
+  --fm-red-text: #b23a22; /* red as text                5.3:1      */
   --fm-btn: #c8412b; /* primary button fill                   */
   --fm-on-btn: #ffffff; /* text on primary button     4.9:1      */
 }
@@ -53,7 +54,7 @@
 [data-theme="blueprint"] {
   color-scheme: dark;
   --fm-paper: #12263f;
-  --fm-ink: #dce7f3; /*                           12.1:1      */
+  --fm-ink: #dce7f3; /*                           12.2:1      */
   --fm-muted: #9db4cf; /*                            7.2:1      */
   --fm-line: #bfd3ea;
   --fm-rule: rgb(191 211 234 / 0.3);
@@ -61,7 +62,7 @@
   --fm-grid: rgb(191 211 234 / 0.06);
   --fm-hatch: rgb(191 211 234 / 0.16);
   --fm-red: #e2674d;
-  --fm-red-text: #f08a72; /*                            6.3:1      */
+  --fm-red-text: #f08a72; /*                            6.2:1      */
   --fm-btn: #e2674d;
   --fm-on-btn: #12263f; /*                            4.6:1      */
 }
@@ -448,7 +449,7 @@
     @apply inline-flex border-draft border-line;
   }
   .seg > button {
-    @apply min-h-10 min-w-tap cursor-pointer border-0 bg-transparent px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink;
+    @apply min-h-tap min-w-tap cursor-pointer border-0 bg-transparent px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink;
     &:hover:not([aria-pressed="true"]) {
       @apply text-red-text;
     }
