@@ -379,15 +379,16 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** page styling once the template is designed.
 
 **Done when:**
-- [x] Every callout can be highlighted by mouse, keyboard and touch, and the balloon it highlights is in the right place on the screenshot. *`e2e/project.spec.ts`: hover (desktop), Tab through all five (both), tap (Pixel 7) on both pages; each balloon's centre is within 0.5% of its content position on the view. The view is still the schematic: re-measure the positions when screenshots arrive.*
+- [x] Every callout can be highlighted by mouse, keyboard and touch, and the balloon it highlights is in the right place on the screenshot. *`e2e/project.spec.ts`: hover (desktop), Tab through all five (both), tap (Pixel 7) on both pages; each balloon's centre is within 0.5% of its content position on the view. Positions are measured against the screenshots, as percentages of the image.*
 - [x] The client JavaScript for a project page is only the callout island and the switches. *`components/client-boundary.test.ts` fails if any other file declares `'use client'`. Since added: `HeaderMenu`, the phone menu's open state (one more switch-like leaf).*
-- [x] Screenshots cause no layout shift. *The view's box has a fixed aspect ratio (`aspect-view`, 16:10) and the image fills it (`next/image` with `fill`), so it can't move anything as it loads. e2e sums layout-shift entries after scrolling the page: 0 on both pages. No screenshots exist yet (`[SCREENSHOT]`), so the schematics stand in.*
+- [x] Screenshots cause no layout shift. *The picture's box takes its aspect ratio from the screenshot's size in content, and the image fills it (`next/image` with `fill`), so it can't move anything as it loads. e2e sums layout-shift entries after scrolling the page: 0 on both pages, with the real screenshots.*
 - [x] Adding a third project page needs only a content file. *Numbering, neighbours, labels, routes, metadata and the proxy's slug list all derive from the register; `getProjectPage` is tested for every project with a `sheet`. A view without a schematic draws a blank tint until its screenshot exists.*
 
-**Still to come from Finn:** screenshots for both views (`public/`, 16:10), and the Japanese copy for both pages (`[JA: …]`, `npm run check:placeholders` lists them).
+**Still to come from Finn:** the Japanese copy for both pages (`[JA: …]`, `npm run check:placeholders` lists them).
 
 **Differences from the canvas:**
-- **View schematics drop the product-UI labels** ("STAGE 09", "BROADCAST", "SCHEMATIC — REPLACE WITH SCREENSHOT"), which would be English on the Japanese page; text lines stand in. The route keeps 福岡 / 青森 from content.
+- **Screenshots keep their own shape** (Foreigners Traverse is 2:1, The Arena 16:10) instead of a fixed 16:10 crop, which would have cut off the edge of the day panel; the address bar sits above the picture, and balloons are placed on the picture alone.
+- **View schematics** (the fallback for a project without a screenshot) **drop the product-UI labels** ("STAGE 09", "BROADCAST", "SCHEMATIC — REPLACE WITH SCREENSHOT"), which would be English on the Japanese page; text lines stand in. The route keeps 福岡 / 青森 from content.
 - **Callouts are buttons** in an ordered list, not focusable `div`s. Callout titles are `body` (16px) and their text 14px, instead of 15px and 14px; the case study's paragraphs are `body` instead of 16.5px.
 - **The sheet-link hover outline** is kept off `:focus-visible`, so the redline focus ring shows.
 - **The live button** appears only once the URL is real, so the Arena shows GitHub and Case study until `[ARENA-URL]` is filled in; its label is per project ("Play").
