@@ -59,6 +59,8 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | i18n library | **`next-intl`** for locale routing, typed messages and the locale proxy (`proxy.ts`, Next 16's name for middleware) | Mature and typed; less to build, so the learning goes into the content model and SEO |
 | Root URL | **`/` redirects by `Accept-Language`**: Japanese browsers to `/ja`, everyone else to `/en`. Both versions show the language switch | Japanese recruiters land on the version written for them |
 | Contact | **A working form**: Server Action → validation → rate limit → transactional email to my inbox | A form lowers the effort for a recruiter compared with copying an address |
+| Kitchen sink | **`/[locale]/dev` is a `page.dev.tsx` file**; `next.config.ts` adds `dev.tsx` to `pageExtensions` only for `next dev` | Never built for production, with no runtime check to forget. An e2e test asserts it 404s in the production build |
+| SectionMarker | **A view's heading with its section reference** ("Section A–A") over diagrams and tables; the sheet reference + heading that opens a sheet is `SheetHeading` | The canvas draws no cutting-plane line anywhere, but tags its diagrams "Section A–A". Drawing one would add a device the design doesn't have |
 
 ### Stack (defaults: use these unless Finn says otherwise)
 
@@ -283,10 +285,19 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** styling details once a component's structure and API are designed.
 
 **Done when:**
-- [ ] Every primitive renders correctly in both themes, at 1440px and 390px wide
-- [ ] Tables are read correctly by a screen reader (row and column headers announced)
-- [ ] All interactive elements are at least 44px tall and show the redline focus ring
-- [ ] Each primitive matches its design-system spec, and any difference is a deliberate decision written down
+- [x] Every primitive renders correctly in both themes, at 1440px and 390px wide. *Full-page screenshots of `/en/dev` and `/ja/dev`, Paper and Blueprint, at both widths.*
+- [x] Tables are read correctly by a screen reader (row and column headers announced). *Chromium's accessibility tree shows a named table, column headers and a row header in every row, for all four tables in both locales; Finn confirmed with NVDA (2026-12-10).*
+- [x] All interactive elements are at least 44px tall and show the redline focus ring. *Tabbed through every control at both widths and in both themes: 44px (segments, small buttons) or 48px (buttons), 2px red outline.*
+- [x] Each primitive matches its design-system spec, and any difference is a deliberate decision written down. *Against the canvas (the component specs aren't in the repo yet); differences below.*
+
+**Differences from the canvas:**
+- **Tables:** the canvas's ARIA is fixed rather than copied. The BOM gets visually hidden column headers (Item / Part / Spec) with the part as the row header; the canvas had one heading posing as a column header over three columns. RevisionTable's revision letter is the row header. SpecTable's caption sits outside `role="table"` and names it via `aria-labelledby`.
+- **Current revision:** marked with screen-reader text ("current") as well as the red balloon, because colour alone doesn't carry meaning (WCAG 1.4.1).
+- **Stacked tables on mobile:** the canvas's stacking rule never applied, because each row's `grid-cols-[…]` utility beat it. Fixed in `globals.css` with `!important`.
+- **Flow diagram on mobile:** forced to one column below 820px. Otherwise two boxes could sit side by side while their arrows already point down.
+- **Title block:** a `<dl>` (term + value) instead of loose spans.
+- **One-off sizes:** emphasised table text uses the `body` token (16px) instead of 15.5px; SectionMarker headings use `h3` (24px) instead of 22px or 28px.
+- **Stamp:** a `<p>`, not a `<div>`, so it reads as text in order.
 
 ---
 

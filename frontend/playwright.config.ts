@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3000;
+// Not 3000: a running `next dev` there would be reused, and the suite
+// would test the dev build instead of the production one.
+const PORT = 3100;
 
 // End-to-end checks run against a production build (`next start`).
 export default defineConfig({
