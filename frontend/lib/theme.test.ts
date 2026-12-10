@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { STORAGE_KEY, themeScript } from "./theme";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  applyTheme,
+  getThemeSnapshot,
+  isTheme,
+  readSavedTheme,
+  STORAGE_KEY,
+  themeScript,
+} from "./theme";
 
 type ThemeScriptEnv = {
   /** What is saved under STORAGE_KEY. Omit (or null) for "nothing saved". */
@@ -108,5 +115,76 @@ describe("themeScript", () => {
 
     expect(themeLight).toEqual("paper");
     expect(themeDark).toEqual("blueprint");
+  });
+});
+
+// --- Runtime helpers (used by ThemeSwitch) ----------------------------------
+
+/** Fake <html> and localStorage on globalThis; Vitest runs in Node. */
+function stubBrowser({ storageThrows = false } = {}) {
+  const attributes = new Map<string, string>();
+  const store = new Map<string, string>();
+  const guard = () => {
+    if (storageThrows)
+      throw new DOMException("Storage blocked", "SecurityError");
+  };
+
+  vi.stubGlobal("document", {
+    documentElement: {
+      getAttribute: (name: string) => attributes.get(name) ?? null,
+      setAttribute: (name: string, value: string) =>
+        attributes.set(name, value),
+    },
+  });
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => (guard(), store.get(key) ?? null),
+    setItem: (key: string, value: string) => (guard(), store.set(key, value)),
+  });
+
+  return { attributes, store };
+}
+
+describe("theme helpers", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("isTheme accepts only the listed themes", () => {
+    expect(isTheme("paper")).toBe(true);
+    expect(isTheme("blueprint")).toBe(true);
+    expect(isTheme("dark")).toBe(false);
+    expect(isTheme(null)).toBe(false);
+  });
+
+  it("applyTheme sets data-theme and saves the choice", () => {
+    const { attributes, store } = stubBrowser();
+    applyTheme("blueprint");
+    expect(attributes.get("data-theme")).toBe("blueprint");
+    expect(store.get(STORAGE_KEY)).toBe("blueprint");
+  });
+
+  it("applyTheme still changes the theme when saving throws", () => {
+    const { attributes } = stubBrowser({ storageThrows: true });
+    expect(() => applyTheme("blueprint")).not.toThrow();
+    expect(attributes.get("data-theme")).toBe("blueprint");
+  });
+
+  it("readSavedTheme treats invalid values and unreadable storage as nothing saved", () => {
+    const { store } = stubBrowser();
+    store.set(STORAGE_KEY, "purple");
+    expect(readSavedTheme()).toBeNull();
+    store.set(STORAGE_KEY, "paper");
+    expect(readSavedTheme()).toBe("paper");
+
+    stubBrowser({ storageThrows: true });
+    expect(readSavedTheme()).toBeNull();
+  });
+
+  it("getThemeSnapshot reports only a valid data-theme", () => {
+    const { attributes } = stubBrowser();
+    expect(getThemeSnapshot()).toBeNull();
+    attributes.set("data-theme", "nonsense");
+    expect(getThemeSnapshot()).toBeNull();
+    attributes.set("data-theme", "blueprint");
+    expect(getThemeSnapshot()).toBe("blueprint");
   });
 });
