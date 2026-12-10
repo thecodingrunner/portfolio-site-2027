@@ -1,6 +1,8 @@
 # Project Brief — finnmoffett.com ("Drafting" portfolio)
 
-> **For the AI assistant:** Read this file before any learning prompt (`/learn`, `/arch`, `/hint`, `/test`, `/code-review`, etc.). It says what is being built, what is already decided, what I know, where I want to be taught versus where I just want to ship, and **how each phase should run from start to finish** (§9). This project uses **Manware's AI Learning Toolkit**: see `CLAUDE.md` and `.claude/commands/`.
+> **For the AI assistant:** Read this file before starting any work. It says what is being built, what is already decided (§2, and the defaults in §8), the architecture and its rules (§3), and the phases with their acceptance criteria (§9).
+>
+> **Mode (from 2026-12-10): shipping.** The site is being built agentically, phase by phase. Implement directly, using each phase's "Done when" list as acceptance criteria; see `CLAUDE.md`. The learning material (§9.1's loop, the "Learning focus" lines, §10 and §11) is kept for reference. The toolkit commands in `.claude/commands/` run only when invoked explicitly.
 >
 > **Companion references** (in `docs/`): the design canvas (*finnmoffett.com — Engineering Drawing Redesign*: EN home, JA home, blueprint theme, mobile, and the Foreigners Traverse and The Arena project pages) and the design system (*finnmoffett.com — Drafting Design System*: README, `tokens.json`, 13 component specs). Where they disagree with this brief, **this brief wins**. Where the canvas and the design system disagree, **the design system wins**.
 
@@ -54,16 +56,16 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Images | **Real screenshots via `next/image`**, with alt text. Schematic SVGs only until screenshots exist | Schematics are placeholders, not the design |
 | Hosting | **Docker on my Hetzner VPS via Coolify**, behind the host Nginx (shared with Kanjify, Citifi, Foreigners Traverse) | I already run this setup; it's part of the story |
 | Analytics | **None, or self-hosted and cookie-free** (decided in Phase 8) | No cookie banner on a portfolio |
-| i18n library | **`next-intl`** for locale routing, typed messages and middleware | Mature and typed; less to build, so the learning goes into the content model and SEO |
+| i18n library | **`next-intl`** for locale routing, typed messages and the locale proxy (`proxy.ts`, Next 16's name for middleware) | Mature and typed; less to build, so the learning goes into the content model and SEO |
 | Root URL | **`/` redirects by `Accept-Language`**: Japanese browsers to `/ja`, everyone else to `/en`. Both versions show the language switch | Japanese recruiters land on the version written for them |
 | Contact | **A working form**: Server Action → validation → rate limit → transactional email to my inbox | A form lowers the effort for a recruiter compared with copying an address |
 
-### Suggested stack (confirm in each phase's `/arch` session)
+### Stack (defaults: use these unless Finn says otherwise)
 
-| Area | Proposal |
+| Area | Choice |
 |---|---|
 | Validation | Zod, shared by the contact form's client and server |
-| Email | A transactional email API (for example Resend) called from a Server Action |
+| Email | Resend, called from the Server Action. The API key lives only in a server environment variable (Coolify) |
 | Testing | Vitest for pure logic (content helpers, validation); Playwright for a few end-to-end checks; axe for accessibility |
 | Fonts | `next/font/google` for IBM Plex Mono, Plex Sans and Plex Sans JP |
 | Deploy | Multi-stage Dockerfile with Next.js `output: 'standalone'` |
@@ -184,25 +186,32 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 
 ---
 
-## 8. Open questions (good material for `/arch` and `/explore`)
+## 8. Proposed decisions (defaults until Finn overrides them)
 
-- **next-intl and static output:** how do its middleware and `setRequestLocale` work with fully static pages, and what runs at request time?
-- **Root redirect and crawlers:** where does the `Accept-Language` redirect live (next-intl middleware vs Nginx), should it remember a manual choice, and how do `hreflang` and `x-default` tell search engines about both versions?
-- **Completeness check:** how is "both locales complete" enforced at build time — types alone, or a test over every content module?
-- **Theme without a flash:** cookie read on the server vs a tiny inline script before paint vs `prefers-color-scheme` as the default. What happens on a statically generated page?
-- **Language switch on a project page:** how does `/en/projects/the-arena` map to its `/ja` twin, and what happens if a page only exists in one locale?
-- **Callout balloons:** percentages on a screenshot drift when the image changes. Store positions with the image, or annotate in a small script?
-- **Contact form spam:** honeypot, time-to-submit check, per-IP rate limit, Cloudflare Turnstile — which combination, and where does the rate limit live on a single VPS?
-- **Draw-in animation:** CSS scroll-driven animations with a fallback, or IntersectionObserver? How do both behave with reduced motion?
-- **Open Graph images:** generated per page and locale at build time (including Japanese fonts), or hand-made?
-- **Analytics:** none, or self-hosted Umami / Plausible on the same VPS?
-- **CV PDFs:** maintained by hand, or generated from the same content data?
+These were open questions. Each now has a default so that agents don't stall. **Status: proposed 2026-12-10, awaiting Finn's approval.** Once approved, move the ones worth keeping into §2.
+
+| Question | Default | Why |
+|---|---|---|
+| **next-intl with static pages** | next-intl 4.x. The locale comes from **`next/root-params`** (built in from Next 16.3), so there are no `setRequestLocale` calls. `generateStaticParams` stays in `[locale]/layout.tsx`, and unknown locales call `notFound()` (`dynamicParams` is not allowed with `cacheComponents`). Only the proxy runs per request; pages stay static | This is next-intl's current recommended setup for Next 16 ([next-intl.dev/blog/nextjs-root-params](https://next-intl.dev/blog/nextjs-root-params)). **Caveat:** root params don't work in Server Actions, so the contact action receives the locale explicitly |
+| **Root redirect** | next-intl's **`proxy.ts`** (Next 16's name for middleware) with `localePrefix: 'always'`. Order: URL prefix → `NEXT_LOCALE` cookie → `Accept-Language` → `en`. Visiting a locale updates the cookie, so a manual switch is remembered. Keep next-intl's default *session* cookie (no `maxAge`) | Nothing to configure in Nginx. A session cookie respects a manual choice during the visit without raising cookie-consent questions |
+| **hreflang** | In the HTML via the Metadata API (`alternates.languages`): `en`, `ja`, and `x-default` → `/`. Set next-intl's `alternateLinks: false` so the proxy doesn't send duplicate `Link` headers | Checkable in the built HTML (a Phase 3 done-when item), and it doesn't depend on proxy headers reaching the client through Nginx |
+| **Completeness check** | Types plus a test. Every user-facing string is typed `{ en: string; ja: string }`, so a missing key fails `tsc` (and `next build`). A Vitest test walks every content module and fails on an empty or whitespace-only string | Types catch missing keys; only a test catches `ja: ""` |
+| **Theme without a flash** | Decided in Phase 1: see the Themes row in §2 | — |
+| **Language switch on a project page** | The same slug in both locales: `/en/projects/x` ↔ `/ja/projects/x`. Rule 4 requires every page to exist in both locales, so there's no one-locale case. The switch swaps only the locale prefix | Simplest mapping, with nothing to translate in URLs |
+| **Callout positions** | Stored as percentages in the project's content module, next to the screenshot path and its width and height. Replacing a screenshot means re-checking its callouts (a Phase 5 done-when item covers this) | No extra tooling for 2 pages × ≤ 5 callouts |
+| **Contact form spam** | A honeypot field, a minimum time-to-submit (about 3 s, from a timestamp field), and an in-memory per-IP rate limit (for example, 5 per 10 minutes) keyed on Nginx's `X-Forwarded-For`. No Turnstile at launch; add it if spam gets through | One container on one VPS, so in-memory state is fine (it resets on restart). No third-party script and no cookies |
+| **Draw-in animation** | CSS only: scroll-driven animations inside `@supports (animation-timeline: view())`. Browsers without support just show the finished linework. Everything is off under `prefers-reduced-motion` | No JavaScript, and nothing can be left hidden if the animation never runs |
+| **Open Graph images** | Generated at build time with `opengraph-image.tsx` (`next/og`) per page and locale, using Plex fonts (Plex Sans JP for `/ja`) | Stays in step with content and titles automatically |
+| **Analytics** | None at launch. Revisit after launch (self-hosted Umami on the VPS if needed) | No cookie banner and nothing extra to run |
+| **CV PDFs** | Maintained by hand, stored at `public/cv/finn-moffett-cv-{en,ja}.pdf` | Generating a well-typeset PDF from content is a project of its own |
 
 ---
 
 ## 9. How the project progresses
 
 ### 9.1 The loop every phase follows
+
+> **Shipping mode:** the toolkit steps below are optional now. What's required for each phase: implement it, test the logic (step 4), run the checks in `CLAUDE.md`, and meet the phase's "Done when" list before starting the next phase.
 
 | Step | Toolkit | What happens |
 |---|---|---|
@@ -258,7 +267,7 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 **Done when:**
 - [ ] No component file contains a raw colour value
 - [ ] Changing a `--fm-*` value in `globals.css` changes the site, in the right theme only
-- [ ] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down
+- [x] Reloading in Blueprint never shows Paper first, even with JavaScript slowed down (checked by Finn with 6× CPU slowdown; logic covered by `lib/theme.test.ts`)
 - [ ] Contrast for every text token passes AA in both themes (checked, not assumed)
 
 ---
@@ -396,6 +405,8 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 ---
 
 ## 11. How to guide me
+
+> **Shipping mode:** every zone below is now built directly. The list of things to flag under **Style** still applies in full, and it's repeated as the red lines in `CLAUDE.md`.
 
 ### Learning zones (toolkit rules — I try first, I predict, hints one level at a time)
 
