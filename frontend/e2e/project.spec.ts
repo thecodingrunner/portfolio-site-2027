@@ -6,6 +6,19 @@ const balloon = (page: Page, n: number) =>
   view(page).locator(`[data-balloon="${n}"]`);
 const callouts = (page: Page) => page.locator("button.callout");
 
+/**
+ * Hover, focus or tap the first callout until its balloon lights up: an
+ * event before hydration has no handler yet, and isn't replayed.
+ */
+async function firstHighlight(page: Page, act: () => Promise<void>) {
+  await expect(async () => {
+    await act();
+    await expect(balloon(page, 1)).toHaveClass(/balloon-active/, {
+      timeout: 500,
+    });
+  }).toPass();
+}
+
 for (const slug of PROJECT_SHEET_SLUGS) {
   const { callouts: data } = getProjectPage(slug, "en")!.project.sheet;
 
@@ -33,6 +46,10 @@ for (const slug of PROJECT_SHEET_SLUGS) {
       isMobile,
     }) => {
       test.skip(isMobile, "no hover on touch screens");
+      await firstHighlight(page, async () => {
+        await page.mouse.move(0, 0);
+        await callouts(page).first().hover();
+      });
       for (let i = 0; i < data.length; i++) {
         await callouts(page).nth(i).hover();
         await expect(balloon(page, i + 1)).toHaveClass(/balloon-active/);
@@ -43,7 +60,10 @@ for (const slug of PROJECT_SHEET_SLUGS) {
     });
 
     test("highlights each balloon in turn by keyboard", async ({ page }) => {
-      await callouts(page).first().focus();
+      await firstHighlight(page, async () => {
+        await callouts(page).first().blur();
+        await callouts(page).first().focus();
+      });
       for (let i = 0; i < data.length; i++) {
         if (i > 0) await page.keyboard.press("Tab");
         await expect(callouts(page).nth(i)).toBeFocused();
@@ -56,6 +76,7 @@ for (const slug of PROJECT_SHEET_SLUGS) {
       isMobile,
     }) => {
       test.skip(!isMobile, "touch runs on the mobile project");
+      await firstHighlight(page, () => callouts(page).first().tap());
       for (let i = 0; i < data.length; i++) {
         await callouts(page).nth(i).tap();
         await expect(balloon(page, i + 1)).toHaveClass(/balloon-active/);
