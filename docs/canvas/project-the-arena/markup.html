@@ -1,0 +1,252 @@
+<div class="@container min-h-full bg-paper bg-drafting-grid font-sans text-body text-ink antialiased" data-theme="{{theme}}" lang="en">
+
+<header class="header-strip">
+  <a href="Main.dc.html" class="mark" aria-label="Finn Moffett — home">FM</a>
+  <nav class="nav" aria-label="Sheets">
+    <a class="nav-link" href="Main.dc.html#cover"><span class="nav-index">00</span>Cover</a>
+    <a class="nav-link" href="Main.dc.html#about"><span class="nav-index">01</span>About</a>
+    <a class="nav-link" href="Main.dc.html#bom"><span class="nav-index">02</span>Skills</a>
+    <a class="nav-link" href="Main.dc.html#projects" aria-current="page"><span class="nav-index">03–06</span>Projects</a>
+    <a class="nav-link" href="Main.dc.html#contact"><span class="nav-index">07</span>Contact</a>
+  </nav>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" aria-pressed="true" lang="en">EN</button>
+    <button type="button" aria-pressed="false" lang="ja">日本語</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button type="button" aria-pressed="{{isPaper}}" sc-camel-on-click="{{toPaper}}">Paper</button>
+    <button type="button" aria-pressed="{{isBp}}" sc-camel-on-click="{{toBp}}">Blueprint</button>
+  </div>
+</header>
+
+<main class="page">
+<article class="sheet" aria-labelledby="h-project">
+  <div class="sheet-inner">
+
+    <div class="mb-7 flex flex-wrap items-center justify-between gap-3">
+      <a href="Main.dc.html#projects" class="data inline-flex min-h-tap items-center gap-2"><span aria-hidden="true">←</span> All projects</a>
+      <span class="label">{{p.sheetLbl}}</span>
+    </div>
+
+    <!-- HERO -->
+    <div class="relative mb-10 grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-end gap-12 @max-narrow:grid-cols-1 @max-narrow:gap-7">
+      <div class="flex flex-col gap-4">
+        <span class="label">{{p.kicker}}</span>
+        <h1 id="h-project" class="drawing-title whitespace-pre-line">{{p.titleLines}}</h1>
+        <p class="max-w-lead text-lead">{{p.lead}}</p>
+      </div>
+      <div class="flex flex-col items-end gap-4 @max-narrow:items-stretch">
+        <sc-if value="{{prelim}}" hint-placeholder-val="{{false}}">
+          <div class="stamp relative mb-2 self-end">{{p.stamp}}</div>
+        </sc-if>
+        <div class="btn-row justify-end">
+          <a class="btn btn-primary" href="{{p.liveHref}}">{{p.liveLbl}} <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="{{p.repoHref}}">GitHub <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="#case">Case study <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW A + CALLOUTS -->
+    <div class="grid grid-cols-[minmax(0,8fr)_minmax(0,4fr)] items-start gap-8 @max-narrow:grid-cols-1 @max-narrow:gap-7">
+      <figure class="flex flex-col gap-2.5">
+        <div class="card-view aspect-[16/10] border-draft">
+          <div class="flex h-[30px] items-center border-b border-line px-3" aria-hidden="true">
+            <span class="max-w-[380px] flex-1 border border-rule px-2.5 py-0.5 font-mono text-[11px] text-muted">{{p.viewUrl}}</span>
+          </div>
+
+          <sc-if value="{{isFT}}" hint-placeholder-val="{{false}}">
+          <svg sc-camel-view-box="0 0 800 470" sc-camel-preserve-aspect-ratio="xMidYMid meet" role="img" aria-label="{{p.viewAria}}" class="absolute left-0 top-[30px] h-[calc(100%-30px)] w-full">
+            <g fill="none" style="stroke: var(--fm-line); stroke-width: 0.9; opacity: .45">
+              <path d="M250 330 C 330 300, 380 340, 460 300 S 620 250, 780 270"></path>
+              <path d="M250 280 C 340 250, 400 290, 480 250 S 640 200, 780 215"></path>
+              <path d="M260 230 C 340 200, 420 230, 500 195 S 650 150, 780 160"></path>
+              <path d="M290 180 C 360 150, 440 175, 520 140 S 660 100, 780 105"></path>
+              <path d="M340 130 C 400 110, 470 120, 540 90 S 680 60, 780 55"></path>
+            </g>
+            <polyline points="270,350 310,330 345,334 380,306 420,292 455,268 490,258 520,232 556,218 590,192 625,176 660,150 700,128 745,96" fill="none" style="stroke: var(--fm-red); stroke-width: 22; opacity: .10; stroke-linejoin: round"></polyline>
+            <polyline class="draw-in draw-on-scroll" points="270,350 310,330 345,334 380,306 420,292 455,268 490,258 520,232 556,218 590,192 625,176 660,150 700,128 745,96" fill="none" style="stroke: var(--fm-red); stroke-width: 2.25; stroke-linejoin: round"></polyline>
+            <g style="fill: var(--fm-paper); stroke: var(--fm-line); stroke-width: 1.5">
+              <circle cx="270" cy="350" r="5"></circle><circle cx="380" cy="306" r="3.5"></circle><circle cx="455" cy="268" r="3.5"></circle><circle cx="556" cy="218" r="3.5"></circle><circle cx="625" cy="176" r="3.5"></circle><circle cx="700" cy="128" r="3.5"></circle><circle cx="745" cy="96" r="5"></circle>
+            </g>
+            <circle cx="520" cy="232" r="7" style="fill: var(--fm-red)"></circle>
+            <g fill="none" style="stroke: var(--fm-line); stroke-width: 1.25">
+              <rect x="24" y="24" width="196" height="320" style="fill: var(--fm-paper)"></rect>
+              <line x1="40" y1="84" x2="204" y2="84"></line>
+              <line x1="40" y1="110" x2="196" y2="110" style="opacity: .5"></line><line x1="40" y1="126" x2="180" y2="126" style="opacity: .5"></line><line x1="40" y1="142" x2="188" y2="142" style="opacity: .5"></line>
+              <rect x="40" y="166" width="72" height="44"></rect><rect x="124" y="166" width="72" height="44"></rect>
+              <rect x="24" y="380" width="752" height="66" style="fill: var(--fm-paper)"></rect>
+              <circle cx="56" cy="413" r="14"></circle>
+            </g>
+            <path d="M51 405 L63 413 L51 421 Z" style="fill: var(--fm-ink)"></path>
+            <g style="stroke: var(--fm-line); stroke-width: 1"><line x1="92" y1="413" x2="756" y2="413"></line></g>
+            <path d="{{ticksD}}" fill="none" style="stroke: var(--fm-line); stroke-width: 1"></path>
+            <line x1="430" y1="392" x2="430" y2="434" style="stroke: var(--fm-red); stroke-width: 2"></line>
+            <text x="40" y="56" style="font: 600 13px var(--fm-font-mono); fill: var(--fm-ink)">STAGE 09</text>
+            <text x="40" y="74" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">HIMEJI → OKAYAMA</text>
+            <text x="46" y="192" style="font: 500 9px var(--fm-font-mono); fill: var(--fm-muted)">KM</text>
+            <text x="130" y="192" style="font: 500 9px var(--fm-font-mono); fill: var(--fm-muted)">獲得標高</text>
+            <text x="250" y="370" style="font: 600 11px var(--fm-font-mono); fill: var(--fm-ink)">FUKUOKA</text>
+            <text x="745" y="84" text-anchor="end" style="font: 600 11px var(--fm-font-mono); fill: var(--fm-ink)">AOMORI</text>
+            <text x="770" y="40" text-anchor="end" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">SCHEMATIC — REPLACE WITH SCREENSHOT</text>
+          </svg>
+          </sc-if>
+
+          <sc-if value="{{isArena}}" hint-placeholder-val="{{false}}">
+          <svg sc-camel-view-box="0 0 800 470" sc-camel-preserve-aspect-ratio="xMidYMid meet" role="img" aria-label="{{p.viewAria}}" class="absolute left-0 top-[30px] h-[calc(100%-30px)] w-full">
+            <g fill="none" style="stroke: var(--fm-line); stroke-width: 1.25">
+              <rect x="24" y="16" width="232" height="28"></rect><line x1="128" y1="16" x2="128" y2="44"></line>
+              <rect x="24" y="16" width="104" height="28" style="fill: var(--fm-tint)"></rect>
+            </g>
+            <text x="76" y="34" text-anchor="middle" style="font: 600 11px var(--fm-font-mono); fill: var(--fm-ink)">BROADCAST</text>
+            <text x="192" y="34" text-anchor="middle" style="font: 500 11px var(--fm-font-mono); fill: var(--fm-muted)">OVERHEAD</text>
+            <g fill="none" style="stroke: var(--fm-line); stroke-width: 1.25">
+              <polygon class="draw-in" points="290,70 420,96 486,200 452,330 300,372 160,320 112,200 170,96"></polygon>
+              <polygon points="290,170 352,190 362,250 310,286 248,266 236,206" style="fill: var(--fm-tint)"></polygon>
+              <line x1="290" y1="70" x2="290" y2="170"></line><line x1="486" y1="200" x2="362" y2="230"></line><line x1="300" y1="372" x2="310" y2="286"></line><line x1="112" y1="200" x2="236" y2="220"></line>
+            </g>
+            <g style="stroke: var(--fm-hatch); stroke-width: 1"><line x1="380" y1="300" x2="420" y2="270"></line><line x1="370" y1="318" x2="430" y2="280"></line><line x1="372" y1="334" x2="440" y2="290"></line></g>
+            <text x="210" y="130" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">DUNE</text>
+            <text x="400" y="150" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">WRECK</text>
+            <text x="404" y="318" style="font: 600 10px var(--fm-font-mono); fill: var(--fm-red-text)">SINK ⚠</text>
+            <text x="168" y="290" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">GZ</text>
+            <text x="270" y="234" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">MIRROR</text>
+            <g style="stroke: var(--fm-line); stroke-width: 1.5; fill: var(--fm-paper)">
+              <circle cx="250" cy="140" r="9"></circle><circle cx="320" cy="214" r="9"></circle><circle cx="300" cy="250" r="9"></circle><circle cx="430" cy="180" r="9"></circle><circle cx="210" cy="250" r="9"></circle><circle cx="340" cy="320" r="9"></circle>
+            </g>
+            <circle cx="320" cy="214" r="9" style="fill: var(--fm-red); stroke: var(--fm-red)"></circle>
+            <g fill="none" style="stroke: var(--fm-line); stroke-width: 1.25">
+              <rect x="540" y="62" width="236" height="290" style="fill: var(--fm-paper)"></rect>
+              <line x1="556" y1="98" x2="760" y2="98"></line>
+              <line x1="556" y1="124" x2="750" y2="124" style="opacity: .5"></line><line x1="556" y1="140" x2="730" y2="140" style="opacity: .5"></line>
+              <line x1="556" y1="172" x2="756" y2="172" style="opacity: .5"></line><line x1="556" y1="188" x2="700" y2="188" style="opacity: .5"></line>
+              <line x1="556" y1="220" x2="744" y2="220" style="opacity: .5"></line><line x1="556" y1="236" x2="720" y2="236" style="opacity: .5"></line>
+              <rect x="540" y="372" width="236" height="74" style="fill: var(--fm-paper); stroke: var(--fm-red)"></rect>
+              <rect x="24" y="408" width="232" height="38"></rect>
+            </g>
+            <text x="556" y="86" style="font: 600 11px var(--fm-font-mono); fill: var(--fm-ink)">ANNOUNCER · ROUND 8</text>
+            <text x="556" y="396" style="font: 600 11px var(--fm-font-mono); fill: var(--fm-red-text)">MEDKIT → TRIBUTE 3</text>
+            <text x="556" y="418" style="font: 500 11px var(--fm-font-mono); fill: var(--fm-ink)">LANDS ROUND 10</text>
+            <text x="40" y="432" style="font: 500 11px var(--fm-font-mono); fill: var(--fm-ink)">ROUND 8 · DAY · ⏸ 1×</text>
+            <text x="526" y="464" text-anchor="end" style="font: 500 10px var(--fm-font-mono); fill: var(--fm-muted)">SCHEMATIC — REPLACE WITH SCREENSHOT</text>
+          </svg>
+          </sc-if>
+
+          <sc-for list="{{callouts}}" as="c" hint-placeholder-count="5">
+            <span class="balloon {{c.ballCls}} absolute z-10 -mt-3 -ml-3" aria-hidden="true" style="left: {{c.x}}; top: {{c.y}}">{{c.n}}</span>
+          </sc-for>
+        </div>
+        <figcaption class="label">{{p.viewCaption}}</figcaption>
+      </figure>
+
+      <div class="flex flex-col gap-1">
+        <h2 class="label mb-2 text-ink">Callouts</h2>
+        <sc-for list="{{callouts}}" as="c" hint-placeholder-count="5">
+          <div class="callout {{c.onCls}} cursor-default" tabindex="0" sc-camel-on-mouse-enter="{{c.enter}}" sc-camel-on-mouse-leave="{{leave}}" sc-camel-on-focus="{{c.enter}}" sc-camel-on-blur="{{leave}}">
+            <span class="flex h-6 items-center" aria-hidden="true"><span class="balloon {{c.ballCls}}">{{c.n}}</span><span class="leader"></span></span>
+            <span class="flex flex-col gap-[3px]">
+              <span class="text-[15px] font-semibold">{{c.title}}</span>
+              <span class="text-sm text-muted">{{c.text}}</span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- CASE STUDY + PROJECT DATA -->
+    <div id="case" class="mt-16 grid scroll-mt-4 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-12 @max-narrow:grid-cols-1 @max-narrow:gap-7">
+      <div class="flex flex-col border-t-[1.5px] border-line">
+        <h2 class="pt-4 pb-2 text-h2-m">Case study</h2>
+        <sc-for list="{{p.pao}}" as="s" hint-placeholder-count="3">
+          <section class="grid grid-cols-[120px_minmax(0,1fr)] gap-5 border-t border-rule py-[18px] @max-narrow:grid-cols-1 @max-narrow:gap-1.5">
+            <h3 class="label text-ink {{s.cls}}"><span class="nav-index">{{s.n}} ·</span> {{s.k}}</h3>
+            <p class="max-w-measure text-[16.5px]">{{s.v}}</p>
+          </section>
+        </sc-for>
+      </div>
+
+      <div role="table" aria-label="Project data" class="data-table data-table-boxed self-start">
+        <div role="row" class="data-caption">
+          <span role="columnheader" class="label text-ink">Project data</span><span class="label" aria-hidden="true">{{p.dwg}}</span>
+        </div>
+        <sc-for list="{{p.meta}}" as="m" hint-placeholder-count="6">
+          <div role="row" class="data-row grid-cols-[104px_minmax(0,1fr)]">
+            <span role="rowheader" class="data-cell label pt-3">{{m.k}}</span>
+            <span role="cell" class="data-cell">{{m.v}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- KEY DECISIONS -->
+    <div class="mt-16">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b-[1.5px] border-line pb-2.5">
+        <h2 class="text-h2-m">Key decisions</h2>
+        <span class="label">Revision notes</span>
+      </div>
+      <div role="table" aria-label="Key decisions" class="data-table data-table-stack">
+        <div role="row" class="data-head grid-cols-[56px_minmax(0,1fr)_minmax(0,1.6fr)]">
+          <span role="columnheader" class="data-cell">No.</span>
+          <span role="columnheader" class="data-cell">Decision</span>
+          <span role="columnheader" class="data-cell">Why</span>
+        </div>
+        <sc-for list="{{decisions}}" as="d" hint-placeholder-count="6">
+          <div role="row" class="data-row grid-cols-[56px_minmax(0,1fr)_minmax(0,1.6fr)]">
+            <span role="cell" class="data-cell data text-muted" data-label="No.">{{d.n}}</span>
+            <span role="cell" class="data-cell text-[15.5px] font-semibold" data-label="Decision">{{d.k}}</span>
+            <span role="cell" class="data-cell text-[15px]" data-label="Why">{{d.v}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- DIAGRAMS -->
+    <sc-for list="{{p.diagrams}}" as="dg" hint-placeholder-count="1">
+      <div class="mt-14 flex flex-col gap-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <h2 class="text-[22px] font-semibold">{{dg.title}}</h2>
+          <span class="label">{{dg.tag}}</span>
+        </div>
+        <ol class="flow" aria-label="{{dg.title}}">
+          <sc-for list="{{dg.steps}}" as="s" hint-placeholder-count="5">
+            <li class="flow-step">
+              <div class="flow-box {{s.cls}}">
+                <span class="label">{{s.k}}</span>
+                <span class="font-mono text-sm font-semibold">{{s.t}}</span>
+                <span class="text-[13.5px] leading-[1.45] text-muted">{{s.d}}</span>
+              </div>
+              <sc-if value="{{s.arrow}}" hint-placeholder-val="{{true}}">
+                <span class="flow-arrow" aria-hidden="true"><span class="h-px flex-1 bg-current"></span><svg width="9" height="8" sc-camel-view-box="0 0 9 8"><path d="M9 4 L0 0.5 V7.5 Z" fill="currentColor"></path></svg></span>
+              </sc-if>
+            </li>
+          </sc-for>
+        </ol>
+        <p class="max-w-[80ch] text-sm text-muted">{{dg.note}}</p>
+      </div>
+    </sc-for>
+
+    <!-- ADJACENT -->
+    <nav aria-label="Adjacent sheets" class="mt-14 grid grid-cols-2 gap-3">
+      <a href="{{p.prev.href}}" class="sheet-link"><span class="label">← {{p.prev.lbl}}</span><span class="sheet-link-title">{{p.prev.name}}</span></a>
+      <a href="{{p.next.href}}" class="sheet-link text-right"><span class="label">{{p.next.lbl}} →</span><span class="sheet-link-title">{{p.next.name}}</span></a>
+    </nav>
+
+    <div class="sheet-foot">
+      <span></span>
+      <div class="title-block-compact">
+        <div><span class="label">Dwg no.</span><span class="title-block-value">{{p.dwg}}</span></div>
+        <div><span class="label">Title</span><span class="title-block-value">{{p.tbTitle}}</span></div>
+        <div><span class="label">Rev</span><span class="title-block-value">{{p.rev}}</span></div>
+      </div>
+    </div>
+  </div>
+</article>
+</main>
+
+<footer class="flex flex-wrap justify-between gap-2 border-t-[1.5px] border-line px-6 py-3.5">
+  <span class="label">© 2026 Finn Moffett</span>
+  <span class="label">Drawn in IBM Plex · Next.js + Tailwind</span>
+</footer>
+</div>
+
+</x-dc>
