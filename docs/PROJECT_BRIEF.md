@@ -64,6 +64,9 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Content files | **One paired module instead of `content/en/` and `content/ja/`**: `content/site.ts` holds every string as `{ en, ja }`, side by side; `both("React")` marks text that's the same in both languages; `{ en: null, ja: "…" }` marks text shown in one language only | §8's completeness rule types every string as a pair, which separate per-locale files can't express. Side by side, a missing translation is visible in review |
 | next-intl's role | **The proxy only** (redirect, cookie). Copy comes from the typed content modules through `getSite(locale)`, so there are no next-intl messages, no `NextIntlClientProvider` and no `next/root-params`: pages read the locale from `params`, which are static | Less to wire; nothing client-side depends on next-intl |
 | Language switch | **Plain `<a>` links, not `next/link`** | next-intl writes the `NEXT_LOCALE` cookie only on full page loads (`sec-fetch-dest: document`), and switching changes `<html lang>` anyway. Its one locale comparison marks the current link; the markup is the same for every language |
+| Callout island | **`CalloutView` holds the drawing view and the callout list**; the drawing comes in as server-rendered `view` | The highlight is state shared by the balloons and the list, so the island must contain both; passing the view through keeps its SVG or image out of the client bundle |
+| Callout control | **Each callout is a `<button>`**; hover, focus and tap highlight its balloon | Keyboard- and tap-reachable without a `tabindex` on a non-interactive element; balloons are `aria-hidden` and the list's order numbers the notes |
+| Project-page labels in Japanese | **Written to the home page's vocabulary** (図面, 制作実績, 改訂), not placeholders | They're interface labels, not CV copy; the project copy itself stays `[JA: …]` until Finn writes it. To be confirmed by a Japanese reader with Phase 4 |
 | Unknown project slugs | **404 from the proxy**, which rewrites `/{locale}/projects/<unknown>` to a path with no route | Under partial prerendering an unknown slug is served from the prerendered shell with `200` already sent, so `notFound()` in the page can only add `noindex` |
 
 ### Stack (defaults: use these unless Finn says otherwise)
@@ -91,9 +94,10 @@ app/
 
 components/
  ├─ drawing/   SheetFrame · TitleBlock · DimensionLine · SectionMarker · RevisionCloud · Stamp
- ├─ data/      SpecTable · BOMTable · RevisionTable · FlowDiagram
+ ├─ data/      SpecTable · BOMTable · RevisionTable · DecisionTable · FlowDiagram
  ├─ home/      CoverSheet · AboutSheet · BomSheet · ProjectsSheet · ContactSheet
- ├─ project/   ProjectCard · ProjectSchematic · DrawingView · CalloutList (client) · Balloon
+ ├─ project/   ProjectCard · ProjectSchematic · ProjectHero · DrawingView · ViewSchematic
+ │             · CalloutView (client) · Balloon · CaseStudy · SheetLinks
  └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch (client)
                · SiteHeader · SiteFooter
 
@@ -102,7 +106,7 @@ content/
  ├─ contact.ts ← contact details (facts: placeholders until confirmed)
  ├─ projects/  ← one typed module per project, with en and ja fields
  ├─ types.ts   ← the content model (§4)
- └─ index.ts   ← the data layer: getSite / getProjects / getProject (locale flattening)
+ └─ index.ts   ← the data layer: getSite / getProjects / getProjectPage (locale flattening)
 
 i18n/routing.ts ← next-intl routing config, used by the proxy
 proxy.ts        ← locale redirect and cookie; 404 for unknown project slugs
@@ -374,10 +378,19 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** page styling once the template is designed.
 
 **Done when:**
-- [ ] Every callout can be highlighted by mouse, keyboard and touch, and the balloon it highlights is in the right place on the screenshot
-- [ ] The client JavaScript for a project page is only the callout island and the switches
-- [ ] Screenshots cause no layout shift
-- [ ] Adding a third project page needs only a content file
+- [x] Every callout can be highlighted by mouse, keyboard and touch, and the balloon it highlights is in the right place on the screenshot. *`e2e/project.spec.ts`: hover (desktop), Tab through all five (both), tap (Pixel 7) on both pages; each balloon's centre is within 0.5% of its content position on the view. The view is still the schematic: re-measure the positions when screenshots arrive.*
+- [x] The client JavaScript for a project page is only the callout island and the switches. *`components/client-boundary.test.ts` fails if any other file declares `'use client'`.*
+- [x] Screenshots cause no layout shift. *The view's box has a fixed aspect ratio (`aspect-view`, 16:10) and the image fills it (`next/image` with `fill`), so it can't move anything as it loads. e2e sums layout-shift entries after scrolling the page: 0 on both pages. No screenshots exist yet (`[SCREENSHOT]`), so the schematics stand in.*
+- [x] Adding a third project page needs only a content file. *Numbering, neighbours, labels, routes, metadata and the proxy's slug list all derive from the register; `getProjectPage` is tested for every project with a `sheet`. A view without a schematic draws a blank tint until its screenshot exists.*
+
+**Still to come from Finn:** screenshots for both views (`public/`, 16:10), and the Japanese copy for both pages (`[JA: …]`, `npm run check:placeholders` lists them).
+
+**Differences from the canvas:**
+- **View schematics drop the product-UI labels** ("STAGE 09", "BROADCAST", "SCHEMATIC — REPLACE WITH SCREENSHOT"), which would be English on the Japanese page; text lines stand in. The route keeps 福岡 / 青森 from content.
+- **Callouts are buttons** in an ordered list, not focusable `div`s. Callout titles are `body` (16px) and their text 14px, instead of 15px and 14px; the case study's paragraphs are `body` instead of 16.5px.
+- **The sheet-link hover outline** is kept off `:focus-visible`, so the redline focus ring shows.
+- **The live button** appears only once the URL is real, so the Arena shows GitHub and Case study until `[ARENA-URL]` is filled in; its label is per project ("Play").
+- **The header's Projects link** isn't marked current on a project page: the header is a Server Component in the layout and doesn't know the path.
 
 ---
 
