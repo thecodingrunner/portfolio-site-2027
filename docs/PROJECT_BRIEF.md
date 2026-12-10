@@ -416,13 +416,13 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Learning focus:** Server Actions, validating on both sides with one schema, rate limiting on a single server, keeping secrets server-side.
 
 **Done when:**
-- [ ] A real message arrives in my inbox from the deployed preview. *Waiting on a deploy and Resend settings (`frontend/.env.example`). Locally, `CONTACT_EMAIL_TRANSPORT=console` stands in for delivery in e2e.*
+- [ ] A real message arrives in my inbox from the deployed preview. *Delivery through Resend works: Finn verified the domain and received messages sent from a local run. Still to do: the same from the deployed preview (Phase 8). In e2e, `CONTACT_EMAIL_TRANSPORT=console` stands in for delivery.*
 - [x] Invalid input is rejected on the server even if the client check is bypassed. *`app/actions/contact.test.ts` calls the action directly with bad data: field errors come back and nothing is sent. The schema itself is in `lib/contact-schema.test.ts` (missing, malformed, too short or long, non-string values, newlines in the name, HTML kept as text).*
 - [x] A script submitting in a loop gets rate-limited. *The action test sends 7 in a loop from one address: 5 are sent, the rest refused, another address unaffected; invalid submissions count too. `e2e/contact.spec.ts` does the same through the form and shows the message, keeping what was typed. Limiter logic in `lib/rate-limit.test.ts`.*
 - [x] The API key never appears in client bundles (checked). *`npm run check:bundle` scans `.next/static` for the key's name, its value, Resend's API address and the inbox. Built with a canary key and inbox: none found. Negative control: a value that is in the bundle is reported. The key lives only in `lib/email.server.ts` (`server-only`).*
 - [x] Errors and success messages are announced to screen readers. *Field errors are tied to their fields (`aria-invalid`, `aria-describedby`) and focus moves to the first one; the outcome (sending, sent, check the fields, rate-limited, failed) goes to a `role="status"` region. e2e checks the descriptions and the status text in both languages. Worth a listen with NVDA.*
 
-**Still to come from Finn:** a Resend account with the sending domain verified, the three environment variables on the server, and the deploy that ticks the first box.
+**Still to come:** the three environment variables on the deployed server, and a message sent from the preview to tick the first box.
 
 ---
 
