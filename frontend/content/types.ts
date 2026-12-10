@@ -1,0 +1,177 @@
+// The content model (brief §4). User-facing text is L10n ({ en, ja }), so a
+// missing Japanese string is a type error. Plain `string` fields hold
+// values that never change by language: slugs, URLs, drawing numbers, tech
+// stacks. Derived values (sheet and drawing numbers, item numbers, the
+// current revision) are never stored; the data layer works them out.
+import type { Placeholder } from "@/lib/content-checks";
+import type { L10n, L10nOptional } from "@/lib/locale";
+
+/** An absolute URL, or a placeholder until it's known */
+export type Url = `https://${string}` | Placeholder;
+
+type Pair = { key: L10n; value: L10n };
+
+export type SiteContent = {
+  meta: { title: L10n; description: L10n };
+  header: {
+    homeLabel: L10n;
+    brand: L10n;
+    navLabel: L10n;
+    /** target: the id of a sheet on the home page */
+    nav: { target: string; index: string; label: L10n }[];
+    languageLabel: L10n;
+    themeLabel: L10n;
+    themes: { paper: L10n; blueprint: L10n };
+  };
+  titleBlock: Record<
+    "dwg" | "title" | "scale" | "rev" | "date" | "drawn",
+    L10n
+  >;
+  cover: {
+    sheetLabel: L10n;
+    title: L10n;
+    nameReading: L10nOptional;
+    set: L10n;
+    role: L10n;
+    location: L10n;
+    bilingual: L10n;
+    ctaProjects: L10n;
+    ctaCv: L10n;
+    ctaContact: L10n;
+    specTitle: L10n;
+    spec: Pair[];
+    status: Pair & { revLabel: L10n };
+    tapTarget: { label: L10n; detail: L10n; note: L10n };
+    dimension: { label: L10n; from: L10n; to: L10n; aria: L10n };
+    continued: L10n;
+  };
+  about: {
+    sheetLabel: L10n;
+    title: L10n;
+    heading: L10n;
+    paras: L10n[];
+    notesHeading: L10n;
+    notes: L10n[];
+    revisionsHeading: L10n;
+    columns: { rev: L10n; description: L10n; date: L10n };
+    currentLabel: L10n;
+    /** Oldest first: the last one is the current revision */
+    revisions: {
+      rev: string;
+      description: L10n;
+      where: L10n;
+      date: string;
+    }[];
+  };
+  bom: {
+    sheetLabel: L10n;
+    title: L10n;
+    heading: L10n;
+    lead: L10n;
+    foot: L10n;
+    columns: { item: L10n; part: L10n; spec: L10n; usedIn: L10n };
+    /** Listed, never rated. Item numbers are derived. */
+    groups: {
+      name: L10n;
+      parts: { part: L10n; spec: L10n; usedIn: L10n }[];
+    }[];
+  };
+  projects: {
+    sheetLabel: L10n;
+    title: L10n;
+    heading: L10n;
+    lead: L10n;
+    registerHeading: L10n;
+    columns: Record<"dwg" | "title" | "scope" | "stack" | "status", L10n>;
+    stamp: L10n;
+    viewLabel: L10n;
+    viewAria: L10n;
+    decision: L10n;
+    open: L10n;
+    live: L10n;
+  };
+  contact: Record<
+    | "sheetLabel"
+    | "title"
+    | "heading"
+    | "lead"
+    | "blockHeading"
+    | "email"
+    | "cv"
+    | "cvLink"
+    | "approvedBy"
+    | "availability"
+    | "availabilityValue"
+    | "formHeading"
+    | "name"
+    | "message"
+    | "send"
+    | "sent",
+    L10n
+  >;
+  footer: { copyright: L10n; endOfSet: L10n; note: L10n };
+};
+
+/** Contact details: facts, so placeholders until confirmed (brief §6) */
+export type ContactDetails = {
+  email: `${string}@${string}` | Placeholder;
+  github: Url;
+  linkedin: Url;
+  /** Paths to the hand-made PDFs in public/cv/ */
+  cv: L10n;
+};
+
+export type Callout = {
+  /** Balloon position as a percentage of the view's width and height */
+  x: number;
+  y: number;
+  title: L10n;
+  text: L10n;
+};
+
+export type FlowStep = {
+  kind: L10n;
+  title: L10n;
+  description: L10n;
+  hatched?: boolean;
+};
+
+export type ProjectSheet = {
+  rev: string;
+  repoUrl?: Url;
+  kicker: L10n;
+  /** May hold a line break ("Foreigners\nTraverse") */
+  title: L10n;
+  lead: L10n;
+  stamp?: L10n;
+  view: {
+    /** Shown in the view's address bar */
+    url: string;
+    image: Placeholder;
+    alt: L10n;
+    caption: L10n;
+  };
+  /** At most 5 per view (the design system's limit) */
+  callouts: Callout[];
+  pao: { problem: L10n; approach: L10n; outcome: L10n };
+  meta: Pair[];
+  decisions: { title: L10n; why: L10n }[];
+  diagrams: { title: L10n; tag: L10n; note: L10n; steps: FlowStep[] }[];
+};
+
+export type Project = {
+  slug: string;
+  name: L10n;
+  displayUrl: L10n;
+  liveUrl?: Url | { en: Url; ja: Url };
+  status: L10n;
+  /** Stamped "Preliminary" until launch */
+  preliminary: boolean;
+  scope: L10n;
+  stackShort: string;
+  stack: L10n;
+  summary: L10n;
+  decision: L10n;
+  /** Only projects with a page of their own have a sheet */
+  sheet?: ProjectSheet;
+};

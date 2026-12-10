@@ -1,0 +1,10 @@
+// Contact details are facts: placeholders until confirmed (brief §6).
+import type { ContactDetails } from "./types";
+
+export const contact = {
+  email: "[EMAIL]",
+  github: "https://github.com/thecodingrunner",
+  linkedin: "[LINKEDIN URL]",
+  // Maintained by hand in public/cv/ (brief §8)
+  cv: { en: "/cv/finn-moffett-cv-en.pdf", ja: "/cv/finn-moffett-cv-ja.pdf" },
+} satisfies ContactDetails;
