@@ -1,0 +1,9 @@
+# Keep LF everywhere, in the repo and the working tree, to match Prettier
+# (endOfLine: lf) and stop core.autocrlf on Windows from rewriting files.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
