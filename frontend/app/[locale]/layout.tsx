@@ -2,36 +2,33 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "../fonts";
 import "../globals.css";
-import {
-  ThemeSwitch,
-  type ThemeSwitchProps,
-} from "@/components/ui/ThemeSwitch";
+import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
+import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
+import { getSite } from "@/content";
+import { isLocale, LOCALES } from "@/lib/locale";
+import { SITE_URL } from "@/lib/metadata";
 import { themeScript } from "@/lib/theme";
-
-// PHASE 0 SCAFFOLD — temporary locale list so both routes prerender.
-// Phase 3 replaces this with the real `Locale` type and routing config (§4).
-const LOCALES = ["en", "ja"] as const;
-type ScaffoldLocale = (typeof LOCALES)[number];
-const isLocale = (value: string): value is ScaffoldLocale =>
-  (LOCALES as readonly string[]).includes(value);
-
-// PHASE 1 SCAFFOLD — Phase 3 moves these into the per-locale dictionaries.
-// Copy from the design canvas.
-const THEME_SWITCH_LABELS = {
-  en: { group: "Theme", paper: "Paper", blueprint: "Blueprint" },
-  ja: { group: "テーマ", paper: "製図用紙", blueprint: "青図" },
-} satisfies Record<ScaffoldLocale, ThemeSwitchProps["labels"]>;
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
 
-export const metadata: Metadata = {
-  title: "Finn Moffett",
-};
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const { meta } = getSite(locale);
+  // Pages set their own title and alternates; this is the fallback
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: meta.title,
+    description: meta.description,
+  };
+}
 
 // Root layout: owns <html lang>, the font variables, the theme script and the
-// header strip (Phase 4 fills in the mark, nav and language switch).
+// header strip (Phase 4 fills in the mark and the nav).
 // Japanese typography switches on <html lang="ja"> via the ja: variant in
 // globals.css, so no component needs to check the locale.
 export default async function LocaleLayout({
@@ -43,6 +40,8 @@ export default async function LocaleLayout({
   // `dynamicParams = false` is not allowed with cacheComponents,
   // so unknown locales are rejected here instead.
   if (!isLocale(locale)) notFound();
+
+  const { header } = getSite(locale);
 
   return (
     // The theme script adds data-theme to <html> before React hydrates;
@@ -56,7 +55,10 @@ export default async function LocaleLayout({
       </head>
       <body>
         <header className="header-strip justify-end">
-          <ThemeSwitch labels={THEME_SWITCH_LABELS[locale]} />
+          <LanguageSwitch label={header.languageLabel} current={locale} />
+          <ThemeSwitch
+            labels={{ group: header.themeLabel, ...header.themes }}
+          />
         </header>
         {children}
       </body>

@@ -452,16 +452,18 @@
   .seg {
     @apply inline-flex border-draft border-line;
   }
-  .seg > button {
-    @apply min-h-tap min-w-tap cursor-pointer border-0 bg-transparent px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink;
-    &:hover:not([aria-pressed="true"]) {
+  /* Buttons toggle a setting (aria-pressed); links go to another page
+     (aria-current), as in the language switch */
+  .seg > :is(button, a) {
+    @apply inline-flex min-h-tap min-w-tap cursor-pointer items-center justify-center border-0 bg-transparent px-3 font-mono text-xs font-medium tracking-[0.04em] text-ink no-underline;
+    &:hover:not([aria-pressed="true"], [aria-current="page"]) {
       @apply text-red-text;
     }
-    &[aria-pressed="true"] {
+    &:is([aria-pressed="true"], [aria-current="page"]) {
       @apply bg-ink text-paper;
     }
   }
-  .seg > button + button {
+  .seg > :is(button, a) + :is(button, a) {
     @apply border-l border-line;
   }
 
