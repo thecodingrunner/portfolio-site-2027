@@ -63,6 +63,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         labels={labels}
         dwg={dwg.contact}
         currentRev={rev}
+        locale={locale}
       />
     </main>
   );

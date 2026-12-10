@@ -118,7 +118,25 @@ export type SiteContent = {
     | "send"
     | "sent",
     L10n
-  >;
+  > & {
+    /** The form's messages; the canvas only has the success one */
+    form: {
+      /** The honeypot's label: hidden from people, read by bots */
+      website: L10n;
+      sending: L10n;
+      errors: {
+        required: L10n;
+        email: L10n;
+        /** "{min}" is filled in */
+        tooShort: L10n;
+        /** "{max}" is filled in */
+        tooLong: L10n;
+        invalid: L10n;
+        rateLimited: L10n;
+        failed: L10n;
+      };
+    };
+  };
   /** The labels every project sheet shares; the copy is per project */
   projectPage: {
     allProjects: L10n;
