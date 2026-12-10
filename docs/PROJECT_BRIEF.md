@@ -92,8 +92,10 @@ app/
 components/
  ├─ drawing/   SheetFrame · TitleBlock · DimensionLine · SectionMarker · RevisionCloud · Stamp
  ├─ data/      SpecTable · BOMTable · RevisionTable · FlowDiagram
- ├─ project/   ProjectCard · DrawingView · CalloutList (client) · Balloon
- └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch
+ ├─ home/      CoverSheet · AboutSheet · BomSheet · ProjectsSheet · ContactSheet
+ ├─ project/   ProjectCard · ProjectSchematic · DrawingView · CalloutList (client) · Balloon
+ └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch (client)
+               · SiteHeader · SiteFooter
 
 content/
  ├─ site.ts    ← all site copy, every string an { en, ja } pair
@@ -343,10 +345,21 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Shipping zone:** layout and spacing once the structure is designed.
 
 **Done when:**
-- [ ] On a 390px phone, the first screen shows name, role, location, GitHub / CV / contact and the languages
-- [ ] The heading outline makes sense read on its own (one `h1`, sheets as `h2`)
-- [ ] The JA page reads naturally to a Japanese reader (ask one if possible) and no layout breaks with the length differences
-- [ ] Removing the Arena's `preliminary` flag removes the stamp everywhere, with no other change
+- [x] On a 390px phone, the first screen shows name, role, location, GitHub / CV / contact and the languages. *e2e at 390×660 (Safari's visible area on a 390×844 iPhone), in both languages.*
+- [x] The heading outline makes sense read on its own (one `h1`, sheets as `h2`). *h1 the name; h2 per sheet; h3 for the career table, BOM groups and project cards. e2e checks one h1 and each sheet labelled by its h2.*
+- [ ] The JA page reads naturally to a Japanese reader (ask one if possible) and no layout breaks with the length differences. *Layout: checked at 390 and 1440 in both themes, no horizontal overflow; Japanese breaks at phrase boundaries (`word-break: auto-phrase`). Still to do: a Japanese reader.*
+- [x] Removing the Arena's `preliminary` flag removes the stamp everywhere, with no other change. *`ProjectCard.test.tsx` renders the card both ways in both locales: the only difference is the stamp element. (Phase 5 adds the project page's stamp, from the same flag.)*
+
+**Differences from the canvas:**
+- **Phone first screen:** the canvas's "Based in the United Kingdom" and "Works in English and 日本語" lines (defined but never shown) appear under the role below 820px, because the spec table falls below the fold there. Below 820px the primary button spans the row and the others share rows at their natural width, so all four links fit.
+- **Buttons never wrap their label** (`white-space: nowrap`); "職務経歴書（PDF）" broke mid-word.
+- **Japanese line breaks** at phrase boundaries (`word-break: auto-phrase`, Chromium; others keep the default).
+- **Card stamp** is at most 85% of the card's width, centred with a translate; at 300px it overhung the card on a phone.
+- **Card schematics** take their visible labels from content (福岡 / 青森 on the Japanese route); the Kanjify caption's Japanese is a placeholder. Colours are tokens rather than inline styles.
+- **"SPEC FM-00"** reads 仕様 FM-00 in Japanese, and the dimension line's refs use the title block's Rev label (改訂 A), so no English shows in the Japanese build.
+- **Contact details:** the brief's `[EMAIL]` and `[LINKEDIN URL]` instead of the canvas's sample address; a placeholder renders as text, not a link. The form column is empty until Phase 6.
+- **Type sizes:** the role line has its own token (`text-role`, 22px). Paragraphs use `body` (16px) instead of 17px, and card text `body-sm` (14.5px) instead of 15px.
+- **Cover date:** `[DATE]`, since the revision date is a fact.
 
 ---
 
