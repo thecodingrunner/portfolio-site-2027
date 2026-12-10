@@ -1,10 +1,10 @@
 # Project Brief — finnmoffett.com ("Drafting" portfolio)
 
-> **For the AI assistant:** Read this file before starting any work. It says what is being built, what is already decided (§2, and the defaults in §8), the architecture and its rules (§3), and the phases with their acceptance criteria (§9).
+> **For the AI assistant:** Read this file before starting any work. It says what is being built, what is already decided (§2 and §8), the architecture and its rules (§3), and the phases with their acceptance criteria (§9).
 >
 > **Mode (from 2026-12-10): shipping.** The site is being built agentically, phase by phase. Implement directly, using each phase's "Done when" list as acceptance criteria; see `CLAUDE.md`. The learning material (§9.1's loop, the "Learning focus" lines, §10 and §11) is kept for reference. The toolkit commands in `.claude/commands/` run only when invoked explicitly.
 >
-> **Companion references** (in `docs/`): the design canvas (*finnmoffett.com — Engineering Drawing Redesign*: EN home, JA home, blueprint theme, mobile, and the Foreigners Traverse and The Arena project pages) and the design system (*finnmoffett.com — Drafting Design System*: README, `tokens.json`, 13 component specs). Where they disagree with this brief, **this brief wins**. Where the canvas and the design system disagree, **the design system wins**.
+> **Companion references** (next to this file in `docs/`): the design canvas, `finnmoffett.com — Engineering Drawing Redesign.html` (EN home, JA home, blueprint theme, mobile, and the Foreigners Traverse and The Arena project pages), and the design system (*finnmoffett.com — Drafting Design System*: README and 13 component specs; **not in the repo yet**. Its tokens now live in `frontend/app/globals.css`, see §5). Where they disagree with this brief, **this brief wins**. Where the canvas and the design system disagree, **the design system wins**.
 
 ---
 
@@ -134,7 +134,7 @@ I design these myself in `/arch`. They're listed so the assistant knows what exi
 
 ## 5. The design system in code
 
-The Drafting design system (`docs/`) defines:
+The Drafting design system (see the companion references above) defines:
 
 - **Colours** (Paper / Blueprint): `bg`, `ink`, `muted`, `line`, `rule`, `tint`, `grid`, `hatch`, `red` (strokes and fills only), `redtext` (red as text), `btn`, `btntext`. Each token's note gives its contrast ratio
 - **Type:** `title-xl`, `title-lg` (Plex Mono, uppercase), `h2`, `h3`, `lead`, `body`, `body-sm` (Plex Sans), `label`, `data` (Plex Mono), `ja-h2`, `ja-body` (Plex Sans JP, line height 1.8, no letter-spacing)
@@ -186,9 +186,9 @@ The project-page copy (callouts, case studies, key decisions) already exists on 
 
 ---
 
-## 8. Proposed decisions (defaults until Finn overrides them)
+## 8. Decisions on the former open questions
 
-These were open questions. Each now has a default so that agents don't stall. **Status: proposed 2026-12-10, awaiting Finn's approval.** Once approved, move the ones worth keeping into §2.
+These were open questions. **Status: approved by Finn on 2026-12-10.** They're settled decisions with the same standing as §2.
 
 | Question | Default | Why |
 |---|---|---|
