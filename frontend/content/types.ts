@@ -117,6 +117,23 @@ export type SiteContent = {
     | "sent",
     L10n
   >;
+  /** The labels every project sheet shares; the copy is per project */
+  projectPage: {
+    allProjects: L10n;
+    /** "{sheet}" and "{total}" are filled in, e.g. "Sheet 04 of 07 — Project" */
+    sheetLabel: L10n;
+    /** Before the drawing number in the kicker, e.g. "Dwg" FM-04 */
+    dwgWord: L10n;
+    caseStudyLink: L10n;
+    calloutsHeading: L10n;
+    caseStudyHeading: L10n;
+    pao: { problem: L10n; approach: L10n; outcome: L10n };
+    dataTitle: L10n;
+    decisionsHeading: L10n;
+    decisionsTag: L10n;
+    decisionColumns: { no: L10n; decision: L10n; why: L10n };
+    adjacentLabel: L10n;
+  };
   footer: { copyright: L10n; endOfSet: L10n; note: L10n };
 };
 
@@ -147,6 +164,8 @@ export type FlowStep = {
 export type ProjectSheet = {
   rev: string;
   repoUrl?: Url;
+  /** The live-site button, if not the usual "Live site" (a game says "Play") */
+  liveLabel?: L10n;
   kicker: L10n;
   /** May hold a line break ("Foreigners\nTraverse") */
   title: L10n;
@@ -155,7 +174,13 @@ export type ProjectSheet = {
   view: {
     /** Shown in the view's address bar */
     url: string;
-    image: Placeholder;
+    /**
+     * A screenshot in public/ (16:10, shown at the view's aspect ratio so it
+     * can't shift the layout), or a placeholder until there is one
+     */
+    image: `/${string}` | Placeholder;
+    /** The schematic drawn while the image is a placeholder, if there is one */
+    schematic?: "explorer" | "match";
     alt: L10n;
     caption: L10n;
   };

@@ -29,6 +29,7 @@ export const theArena = {
   sheet: {
     rev: "P1",
     repoUrl: "https://github.com/thecodingrunner",
+    liveLabel: { en: "Play", ja: "[JA: ARENA-PLAY]" },
     kicker: { en: "AI survival game · 2026", ja: "[JA: ARENA-KICKER]" },
     title: both("The Arena"),
     lead: {
@@ -42,6 +43,7 @@ export const theArena = {
     view: {
       url: "[ARENA-URL]/match",
       image: "[SCREENSHOT]",
+      schematic: "match",
       alt: {
         en: "Schematic of a match: camera switch, a five-zone low-poly arena with tribute markers, the announcer feed and a sponsor gift confirmation.",
         ja: "[JA: ARENA-VIEW-ALT]",

@@ -3,6 +3,7 @@
 // sheet and drawing numbers. Components never see an { en, ja } pair.
 import { assertComplete, hasPlaceholder } from "@/lib/content-checks";
 import { localize, type Locale } from "@/lib/locale";
+import { fillTemplate } from "@/lib/template";
 import { contact } from "./contact";
 import { citifi } from "./projects/citifi";
 import { foreignersTraverse } from "./projects/foreigners-traverse";
@@ -87,11 +88,73 @@ export function getProjects(locale: Locale) {
 
 export type LocalizedProject = ReturnType<typeof getProjects>[number];
 
-/** A project that has its own page, or undefined */
-export function getProject(slug: string, locale: Locale) {
-  const project = getProjects(locale).find((p) => p.slug === slug);
-  if (!project?.sheet) return undefined;
-  return project as LocalizedProject & {
-    sheet: NonNullable<LocalizedProject["sheet"]>;
+/** A link to another sheet in the set: "Sheet 05", "Citifi" */
+export type SheetRef = { label: string; name: string; href: string };
+
+/**
+ * The sheets either side of project `index`. Before the first project is
+ * the sheet ahead of the register; after the last, the one behind it.
+ */
+export function adjacentSheets(
+  sheets: readonly SheetRef[],
+  index: number,
+  ends: { before: SheetRef; after: SheetRef },
+) {
+  return {
+    prev: sheets[index - 1] ?? ends.before,
+    next: sheets[index + 1] ?? ends.after,
   };
 }
+
+/**
+ * Everything a project page shows, or undefined if the project has no
+ * page. A new project page needs only its content file: numbering,
+ * neighbours and labels all come from the register.
+ */
+export function getProjectPage(slug: string, locale: Locale) {
+  const projects = getProjects(locale);
+  const index = projects.findIndex((p) => p.slug === slug);
+  const project = projects[index];
+  const sheet = project?.sheet;
+  if (!project || !sheet) return undefined;
+
+  const site = getSite(locale);
+  const home = `/${locale}`;
+  const sheetWord = site.projects.sheetWord;
+  const total = pad(FIRST_PROJECT_SHEET + projects.length);
+  const homeSheet = (target: string, number: string): SheetRef => ({
+    label: `${sheetWord} ${number}`,
+    name: site.header.nav.find((n) => n.target === target)?.label ?? target,
+    href: `${home}#${target}`,
+  });
+
+  const { prev, next } = adjacentSheets(
+    projects.map((p) => ({
+      label: `${sheetWord} ${p.sheetNumber}`,
+      name: p.name,
+      href: p.href ?? `${home}#${p.slug}`,
+    })),
+    index,
+    {
+      before: homeSheet("bom", pad(FIRST_PROJECT_SHEET - 1)),
+      after: homeSheet("contact", total),
+    },
+  );
+
+  const labels = site.projectPage;
+  return {
+    project: { ...project, sheet },
+    sheetLabel: fillTemplate(labels.sheetLabel, {
+      sheet: project.sheetNumber,
+      total,
+    }),
+    kicker: `${labels.dwgWord} ${project.dwg} · ${sheet.kicker}`,
+    liveLabel: sheet.liveLabel ?? site.projects.live,
+    repoHref:
+      sheet.repoUrl && !hasPlaceholder(sheet.repoUrl) ? sheet.repoUrl : null,
+    prev,
+    next,
+  };
+}
+
+export type ProjectPage = NonNullable<ReturnType<typeof getProjectPage>>;
