@@ -503,6 +503,38 @@ export const site = assertComplete(
         en: "Message sent. Thank you.",
         ja: "送信しました。ありがとうございます。",
       },
+      // Not in the canvas; the Japanese follows the form's です・ます tone
+      form: {
+        website: { en: "Website", ja: "ウェブサイト" },
+        sending: { en: "Sending…", ja: "送信中…" },
+        errors: {
+          required: { en: "Please fill this in.", ja: "入力してください。" },
+          email: {
+            en: "Please enter a valid email address.",
+            ja: "正しいメールアドレスを入力してください。",
+          },
+          tooShort: {
+            en: "Please write at least {min} characters.",
+            ja: "{min}文字以上でご記入ください。",
+          },
+          tooLong: {
+            en: "Please keep this to {max} characters or fewer.",
+            ja: "{max}文字以内でご記入ください。",
+          },
+          invalid: {
+            en: "Please check the highlighted fields.",
+            ja: "入力内容をご確認ください。",
+          },
+          rateLimited: {
+            en: "Too many messages from this connection. Please try again later.",
+            ja: "送信回数の上限に達しました。しばらくしてから再度お試しください。",
+          },
+          failed: {
+            en: "Your message couldn’t be sent. Please try again in a moment.",
+            ja: "送信できませんでした。少し時間をおいて再度お試しください。",
+          },
+        },
+      },
     },
     // English from the project-page canvas. The canvas has no Japanese for
     // these labels; they follow the home page's vocabulary (図面, 改訂).

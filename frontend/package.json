@@ -13,13 +13,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check:placeholders": "tsx scripts/check-placeholders.ts"
+    "check:placeholders": "tsx scripts/check-placeholders.ts",
+    "check:bundle": "tsx scripts/check-client-bundle.ts"
   },
   "dependencies": {
     "next": "16.4.6",
     "next-intl": "^4.17.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

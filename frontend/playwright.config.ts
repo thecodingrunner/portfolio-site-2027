@@ -23,5 +23,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // Log contact messages instead of emailing them (lib/email.server.ts)
+    env: { CONTACT_EMAIL_TRANSPORT: "console" },
   },
 });

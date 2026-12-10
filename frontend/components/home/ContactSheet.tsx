@@ -4,6 +4,8 @@ import { SheetHeading } from "@/components/drawing/SheetHeading";
 import { TitleBlock } from "@/components/drawing/TitleBlock";
 import type { LocalizedContact, LocalizedSite } from "@/content";
 import { hasPlaceholder } from "@/lib/content-checks";
+import type { Locale } from "@/lib/locale";
+import { ContactForm } from "./ContactForm";
 
 export type ContactSheetProps = {
   copy: LocalizedSite["contact"];
@@ -12,6 +14,7 @@ export type ContactSheetProps = {
   labels: LocalizedSite["titleBlock"];
   dwg: string;
   currentRev: string;
+  locale: Locale;
 };
 
 /** A link, or plain text while the value is still a placeholder */
@@ -21,7 +24,7 @@ function linkOrText(href: string, text: string) {
 
 const withoutScheme = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
 
-/** Sheet 07: contact details. The form arrives in Phase 6. */
+/** Sheet 07: contact details beside the contact form */
 export function ContactSheet({
   copy,
   contact,
@@ -29,6 +32,7 @@ export function ContactSheet({
   labels,
   dwg,
   currentRev,
+  locale,
 }: ContactSheetProps) {
   return (
     <SheetFrame
@@ -79,7 +83,7 @@ export function ContactSheet({
             emphasis={{ key: copy.availability, value: copy.availabilityValue }}
           />
         </div>
-        {/* Phase 6: the contact form goes in this column */}
+        <ContactForm copy={copy} locale={locale} />
       </div>
     </SheetFrame>
   );

@@ -68,6 +68,12 @@ These are settled. Don't reopen them during normal guidance. If I run `/explore`
 | Callout island | **`CalloutView` holds the drawing view and the callout list**; the drawing comes in as server-rendered `view` | The highlight is state shared by the balloons and the list, so the island must contain both; passing the view through keeps its SVG or image out of the client bundle |
 | Callout control | **Each callout is a `<button>`**; hover, focus and tap highlight its balloon | Keyboard- and tap-reachable without a `tabindex` on a non-interactive element; balloons are `aria-hidden` and the list's order numbers the notes |
 | Project-page labels in Japanese | **Written to the home page's vocabulary** (図面, 制作実績, 改訂), not placeholders | They're interface labels, not CV copy; the project copy itself stays `[JA: …]` until Finn writes it. To be confirmed by a Japanese reader with Phase 4 |
+| Form timestamp | **Set in the browser on the first focus in the form**, sent as a hidden field | The page is static, so a server-rendered time would be the build's. Without JavaScript the field stays empty and the form answers with its "couldn't be sent" message; the address and LinkedIn stay beside it |
+| Honeypot hit | **Answer "sent" and send nothing** | A bot told it failed adapts; a person never sees the field |
+| Order of server checks | **Spam signals → rate limit → validation → send** | Junk counts against the limit too, so a script can't probe validation for free |
+| Email format | **Plain text only**, the sender in `reply_to`, sent with `fetch` to Resend's API (no SDK) | HTML in a message is never rendered; one request needs no dependency |
+| Client IP | **The X-Forwarded-For entry `TRUSTED_PROXY_HOPS` from the end** (default 1) | Entries before our own proxies' can be forged by the client. The right count depends on the deployed chain (host Nginx, Coolify's proxy): check it in Phase 8 |
+| Form messages in Japanese | **Written in the form's です・ます tone** (入力してください。 …) | Interface text, like the project-page labels; to be confirmed by a Japanese reader with Phase 4 |
 | Unknown project slugs | **404 from the proxy**, which rewrites `/{locale}/projects/<unknown>` to a path with no route | Under partial prerendering an unknown slug is served from the prerendered shell with `200` already sent, so `notFound()` in the page can only add `noindex` |
 
 ### Stack (defaults: use these unless Finn says otherwise)
@@ -90,13 +96,14 @@ app/
  │   ├─ layout.tsx             ← <html lang>, fonts, theme script, header strip
  │   ├─ page.tsx               ← Home: Sheets 00–07
  │   └─ projects/[slug]/page.tsx  ← Project sheet template
- ├─ actions/contact.ts         ← Server Action: validate → rate-limit → send email
+ ├─ actions/contact.ts         ← Server Action: spam checks → rate-limit → validate → send email
  └─ (no other server code)
 
 components/
  ├─ drawing/   SheetFrame · TitleBlock · DimensionLine · SectionMarker · RevisionCloud · Stamp
  ├─ data/      SpecTable · BOMTable · RevisionTable · DecisionTable · FlowDiagram
  ├─ home/      CoverSheet · AboutSheet · BomSheet · ProjectsSheet · ContactSheet
+ │             · ContactForm (client)
  ├─ project/   ProjectCard · ProjectSchematic · ProjectHero · DrawingView · ViewSchematic
  │             · CalloutView (client) · Balloon · CaseStudy · SheetLinks
  └─ ui/        Button · SegmentedControl · ThemeSwitch (client) · LanguageSwitch (client)
@@ -112,11 +119,15 @@ content/
 i18n/routing.ts ← next-intl routing config, used by the proxy
 proxy.ts        ← locale redirect and cookie; 404 for unknown project slugs
 scripts/        ← check-placeholders.ts (npm run check:placeholders)
+                  check-client-bundle.ts (npm run check:bundle: no secrets in client JS)
+.env.example    ← the contact form's server settings (Resend key, addresses, proxy hops)
 
 lib/          ← plain TypeScript shared by routes and components (no JSX, no
                 route-specific code): theme constants, locale helpers, the
-                Placeholder type. Client-safe by default; a server-only
-                module marks itself with `import 'server-only'`.
+                Placeholder type, the contact schema, spam checks, rate
+                limiter and client-IP parsing. Client-safe by default; a
+                server-only module marks itself with `import 'server-only'`
+                (email.server.ts, which holds the Resend key).
 
 app/globals.css ← tokens (CSS variables per theme) + Tailwind @theme, hand-maintained (§5)
 ```
@@ -406,11 +417,13 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 **Learning focus:** Server Actions, validating on both sides with one schema, rate limiting on a single server, keeping secrets server-side.
 
 **Done when:**
-- [ ] A real message arrives in my inbox from the deployed preview
-- [ ] Invalid input is rejected on the server even if the client check is bypassed
-- [ ] A script submitting in a loop gets rate-limited
-- [ ] The API key never appears in client bundles (checked)
-- [ ] Errors and success messages are announced to screen readers
+- [ ] A real message arrives in my inbox from the deployed preview. *Delivery through Resend works: Finn verified the domain and received messages sent from a local run. Still to do: the same from the deployed preview (Phase 8). In e2e, `CONTACT_EMAIL_TRANSPORT=console` stands in for delivery.*
+- [x] Invalid input is rejected on the server even if the client check is bypassed. *`app/actions/contact.test.ts` calls the action directly with bad data: field errors come back and nothing is sent. The schema itself is in `lib/contact-schema.test.ts` (missing, malformed, too short or long, non-string values, newlines in the name, HTML kept as text).*
+- [x] A script submitting in a loop gets rate-limited. *The action test sends 7 in a loop from one address: 5 are sent, the rest refused, another address unaffected; invalid submissions count too. `e2e/contact.spec.ts` does the same through the form and shows the message, keeping what was typed. Limiter logic in `lib/rate-limit.test.ts`.*
+- [x] The API key never appears in client bundles (checked). *`npm run check:bundle` scans `.next/static` for the key's name, its value, Resend's API address and the inbox. Built with a canary key and inbox: none found. Negative control: a value that is in the bundle is reported. The key lives only in `lib/email.server.ts` (`server-only`).*
+- [x] Errors and success messages are announced to screen readers. *Field errors are tied to their fields (`aria-invalid`, `aria-describedby`) and focus moves to the first one; the outcome (sending, sent, check the fields, rate-limited, failed) goes to a `role="status"` region. e2e checks the descriptions and the status text in both languages. Worth a listen with NVDA.*
+
+**Still to come:** the three environment variables on the deployed server, and a message sent from the preview to tick the first box.
 
 ---
 
