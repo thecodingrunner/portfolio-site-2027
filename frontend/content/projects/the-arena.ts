@@ -25,6 +25,7 @@ export const theArena = {
     en: "A complete single-player MVP first; multiplayer is layered on afterwards as an add-on.",
     ja: "まず全機能入りのシングルプレイヤー版を完成させ、マルチプレイヤーは後から追加する開発順序に。",
   },
+  schematic: { kind: "radar" },
   sheet: {
     rev: "P1",
     repoUrl: "https://github.com/thecodingrunner",

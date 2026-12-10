@@ -52,3 +52,8 @@ export function findPlaceholders(
     [...s.matchAll(PLACEHOLDER)].map((m) => ({ path, placeholder: m[0] })),
   );
 }
+
+/** Whether a value still holds a placeholder, e.g. a URL not yet known */
+export function hasPlaceholder(value: string): boolean {
+  return new RegExp(PLACEHOLDER.source).test(value);
+}

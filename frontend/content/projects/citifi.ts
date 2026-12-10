@@ -24,4 +24,5 @@ export const citifi = {
     en: "Static Vite build in a Docker image, served by Nginx with an SPA fallback and deployed through Coolify.",
     ja: "Vite の静的ビルドを Docker イメージ化し、Nginx の SPA フォールバックで配信。デプロイは Coolify。",
   },
+  schematic: { kind: "page-layout" },
 } satisfies Project;

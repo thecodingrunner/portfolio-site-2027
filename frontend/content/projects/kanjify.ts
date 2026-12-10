@@ -24,4 +24,11 @@ export const kanjify = {
     en: "Recognition only, by design: no stroke order, so every screen serves reading and recall.",
     ja: "書き順はあえて扱わず、「見て意味がわかる」認識に特化。すべての画面をその目的に絞りました。",
   },
+  schematic: {
+    kind: "flashcard",
+    caption: {
+      en: "MNEMONIC · AI IMAGE",
+      ja: "[JA: KANJIFY-SCHEMATIC-CAPTION]",
+    },
+  },
 } satisfies Project;

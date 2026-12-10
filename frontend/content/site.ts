@@ -59,6 +59,8 @@ export const site = assertComplete(
     cover: {
       sheetLabel: { en: "Sheet 00 of 07", ja: "図面 00／07" },
       title: { en: "COVER", ja: "表紙" },
+      // Drawn on two lines, split at the space
+      name: both("Finn Moffett"),
       // The katakana reading appears under the name on the Japanese cover only
       nameReading: { en: null, ja: "フィン・モフェット" },
       set: { en: "Frontend portfolio", ja: "フロントエンド・ポートフォリオ" },
@@ -74,7 +76,14 @@ export const site = assertComplete(
       ctaProjects: { en: "View projects", ja: "制作実績を見る" },
       ctaCv: { en: "Download CV", ja: "職務経歴書（PDF）" },
       ctaContact: { en: "Contact", ja: "お問い合わせ" },
+      ctaGithub: both("GitHub"),
+      // The cover's full title block. The date is when this revision was
+      // issued: a fact, so a placeholder until it's set.
+      drawing: { scale: "1:1", date: "[DATE]", drawnBy: both("F. MOFFETT") },
       specTitle: { en: "Quick facts", ja: "基本情報" },
+      // Before the drawing number on the spec table ("SPEC FM-00"); 仕様 is
+      // the canvas's own word for "spec" (the BOM's column)
+      specTag: { en: "SPEC", ja: "仕様" },
       spec: [
         {
           key: { en: "Location", ja: "所在地" },
@@ -437,6 +446,8 @@ export const site = assertComplete(
         ja: "主な制作物です。詳細は各図面をご覧ください。",
       },
       registerHeading: { en: "Drawing register", ja: "図面目録" },
+      // Before the sheet number on each card: "Sheet 04"
+      sheetWord: { en: "Sheet", ja: "図面" },
       columns: {
         dwg: { en: "Dwg no.", ja: "図面番号" },
         title: { en: "Title", ja: "名称" },
@@ -471,6 +482,8 @@ export const site = assertComplete(
       blockHeading: { en: "Approval block", ja: "承認欄" },
       email: { en: "Email", ja: "メールアドレス" },
       cv: { en: "CV", ja: "職務経歴書" },
+      github: both("GitHub"),
+      linkedin: both("LinkedIn"),
       cvLink: { en: "Download CV (PDF)", ja: "PDFをダウンロード" },
       approvedBy: { en: "Approved by", ja: "承認者" },
       availability: { en: "Availability", ja: "入社可能時期" },
