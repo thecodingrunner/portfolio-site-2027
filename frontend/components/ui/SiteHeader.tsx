@@ -1,0 +1,46 @@
+import type { LocalizedSite } from "@/content";
+import type { Locale } from "@/lib/locale";
+import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
+
+export type SiteHeaderProps = {
+  header: LocalizedSite["header"];
+  /** The home page in this locale, e.g. "/ja"; sheet links hang off it */
+  homeHref: string;
+  /** Marks the current language in the switch */
+  locale: Locale;
+};
+
+/**
+ * The header strip: the FM mark, links to each home sheet, and the
+ * language and theme switches. On mobile the sheet links drop to a
+ * scrolling row of their own.
+ */
+export function SiteHeader({ header, homeHref, locale }: SiteHeaderProps) {
+  return (
+    <header className="header-strip">
+      {/* The monogram is the logo, the same in both languages */}
+      <a
+        href={`${homeHref}#cover`}
+        className="mark"
+        aria-label={header.homeLabel}
+      >
+        FM
+      </a>
+      <nav className="nav" aria-label={header.navLabel}>
+        {header.nav.map((item) => (
+          <a
+            key={item.target}
+            href={`${homeHref}#${item.target}`}
+            className="nav-link"
+          >
+            <span className="nav-index">{item.index}</span>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <LanguageSwitch label={header.languageLabel} current={locale} />
+      <ThemeSwitch labels={{ group: header.themeLabel, ...header.themes }} />
+    </header>
+  );
+}
