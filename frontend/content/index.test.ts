@@ -4,6 +4,7 @@ import { LOCALES } from "@/lib/locale";
 import {
   ALL_CONTENT,
   getContact,
+  getDrawingNumbers,
   getProject,
   getProjects,
   getSite,
@@ -107,5 +108,42 @@ describe("getSite", () => {
   it("shows the katakana name reading on the Japanese cover only", () => {
     expect(getSite("en").cover.nameReading).toBeNull();
     expect(getSite("ja").cover.nameReading).toBe("フィン・モフェット");
+  });
+});
+
+describe("derived values for the home page", () => {
+  it("gives each project a sheet link only if it has a page", () => {
+    expect(getProjects("ja").map((p) => [p.slug, p.href])).toEqual([
+      ["kanjify", null],
+      ["foreigners-traverse", "/ja/projects/foreigners-traverse"],
+      ["citifi", null],
+      ["the-arena", "/ja/projects/the-arena"],
+    ]);
+  });
+
+  it("offers a live link only once the URL is real, not a placeholder", () => {
+    const live = Object.fromEntries(
+      getProjects("en").map((p) => [p.slug, p.liveHref]),
+    );
+    expect(live).toEqual({
+      kanjify: "https://kanjify.net",
+      "foreigners-traverse": "https://foreigners-traverse.com",
+      citifi: "https://citifi.biz",
+      "the-arena": null,
+    });
+  });
+
+  it("takes the current revision from the last career revision", () => {
+    expect(getSite("en").currentRev).toBe("E");
+  });
+
+  it("numbers the drawings: one per sheet, a range for the projects", () => {
+    expect(getDrawingNumbers()).toEqual({
+      cover: "FM-00",
+      about: "FM-01",
+      bom: "FM-02",
+      projects: "FM-03–06",
+      contact: "FM-07",
+    });
   });
 });

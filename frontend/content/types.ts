@@ -30,6 +30,7 @@ export type SiteContent = {
   cover: {
     sheetLabel: L10n;
     title: L10n;
+    name: L10n;
     nameReading: L10nOptional;
     set: L10n;
     role: L10n;
@@ -38,7 +39,11 @@ export type SiteContent = {
     ctaProjects: L10n;
     ctaCv: L10n;
     ctaContact: L10n;
+    ctaGithub: L10n;
+    /** The cover's full title block; the other sheets use the compact one */
+    drawing: { scale: string; date: string; drawnBy: L10n };
     specTitle: L10n;
+    specTag: L10n;
     spec: Pair[];
     status: Pair & { revLabel: L10n };
     tapTarget: { label: L10n; detail: L10n; note: L10n };
@@ -82,6 +87,7 @@ export type SiteContent = {
     heading: L10n;
     lead: L10n;
     registerHeading: L10n;
+    sheetWord: L10n;
     columns: Record<"dwg" | "title" | "scope" | "stack" | "status", L10n>;
     stamp: L10n;
     viewLabel: L10n;
@@ -98,6 +104,8 @@ export type SiteContent = {
     | "blockHeading"
     | "email"
     | "cv"
+    | "github"
+    | "linkedin"
     | "cvLink"
     | "approvedBy"
     | "availability"
@@ -159,6 +167,17 @@ export type ProjectSheet = {
   diagrams: { title: L10n; tag: L10n; note: L10n; steps: FlowStep[] }[];
 };
 
+/**
+ * Which schematic drawing stands in for the project's screenshot on its
+ * card, with any labels it draws. Schematics are placeholders until real
+ * screenshots exist (brief §2, Images).
+ */
+export type Schematic =
+  | { kind: "flashcard"; caption: L10n }
+  | { kind: "route"; from: L10n; to: L10n }
+  | { kind: "page-layout" }
+  | { kind: "radar" };
+
 export type Project = {
   slug: string;
   name: L10n;
@@ -172,6 +191,7 @@ export type Project = {
   stack: L10n;
   summary: L10n;
   decision: L10n;
+  schematic: Schematic;
   /** Only projects with a page of their own have a sheet */
   sheet?: ProjectSheet;
 };

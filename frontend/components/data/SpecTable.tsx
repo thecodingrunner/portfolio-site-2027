@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { RevisionCloud } from "@/components/drawing/RevisionCloud";
 import { RevisionMarker } from "@/components/drawing/RevisionMarker";
+import { cx } from "@/lib/cx";
 
 export type SpecRow = { key: string; value: ReactNode };
 
@@ -15,13 +16,24 @@ export type SpecTableProps = {
    * marker beside it. Uses the page's one revision cloud.
    */
   status?: SpecRow & { rev: string; revLabel: string };
+  /** An optional last row set apart in red, e.g. "Availability: Available now" */
+  emphasis?: SpecRow;
+  /** Overrides the cell text style, e.g. "data" for mono values */
+  valueClassName?: string;
 };
 
 /**
  * A boxed key/value table (the cover's spec, a project's data). Each key
  * is a row header, so a screen reader says "Location, United Kingdom".
  */
-export function SpecTable({ title, tag, rows, status }: SpecTableProps) {
+export function SpecTable({
+  title,
+  tag,
+  rows,
+  status,
+  emphasis,
+  valueClassName,
+}: SpecTableProps) {
   const captionId = useId();
   return (
     // The caption sits in the box but outside role="table", which may only
@@ -48,7 +60,7 @@ export function SpecTable({ title, tag, rows, status }: SpecTableProps) {
             <span role="rowheader" className="data-cell label pt-3">
               {row.key}
             </span>
-            <span role="cell" className="data-cell">
+            <span role="cell" className={cx("data-cell", valueClassName)}>
               {row.value}
             </span>
           </div>
@@ -70,6 +82,20 @@ export function SpecTable({ title, tag, rows, status }: SpecTableProps) {
               <RevisionMarker rev={status.rev} label={status.revLabel} />
             </span>
           </RevisionCloud>
+        )}
+        {emphasis && (
+          // 1.5px: the draft line weight, closing off the block above
+          <div
+            role="row"
+            className="flex flex-col gap-1 border-t-[1.5px] border-line px-3 pt-2 pb-2.5"
+          >
+            <span role="rowheader" className="label">
+              {emphasis.key}
+            </span>
+            <span role="cell" className="data font-semibold text-red-text">
+              {emphasis.value}
+            </span>
+          </div>
         )}
       </div>
     </div>

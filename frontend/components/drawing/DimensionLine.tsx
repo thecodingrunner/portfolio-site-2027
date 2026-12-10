@@ -55,10 +55,11 @@ export function DimensionLine({
       </div>
       <div className="dimension-ends">
         <span>
-          {fromRef && <span className="nav-index">{fromRef} ·</span>} {from}
+          {fromRef && <span className="nav-index uppercase">{fromRef} ·</span>}{" "}
+          {from}
         </span>
         <span className="text-right text-red-text">
-          {to} {toRef && <span className="nav-index">· {toRef}</span>}
+          {to} {toRef && <span className="nav-index uppercase">· {toRef}</span>}
         </span>
       </div>
     </div>

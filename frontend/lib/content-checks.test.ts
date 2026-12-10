@@ -3,6 +3,7 @@ import {
   assertComplete,
   findEmptyStrings,
   findPlaceholders,
+  hasPlaceholder,
 } from "./content-checks";
 
 describe("findEmptyStrings", () => {
@@ -85,5 +86,16 @@ describe("findPlaceholders", () => {
         c: "x[i] + [1, 2]",
       }),
     ).toEqual([]);
+  });
+});
+
+describe("hasPlaceholder", () => {
+  it.each([
+    ["[ARENA-URL]", true],
+    ["https://x.dev/[PATH]", true],
+    ["https://kanjify.net", false],
+    ["array[0]", false],
+  ])("%s → %s", (value, expected) => {
+    expect(hasPlaceholder(value)).toBe(expected);
   });
 });

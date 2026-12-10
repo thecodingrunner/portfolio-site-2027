@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fontVariables } from "../fonts";
 import "../globals.css";
-import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
-import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import { SiteHeader } from "@/components/ui/SiteHeader";
 import { getSite } from "@/content";
 import { isLocale, LOCALES } from "@/lib/locale";
 import { SITE_URL } from "@/lib/metadata";
@@ -27,8 +27,8 @@ export async function generateMetadata({
   };
 }
 
-// Root layout: owns <html lang>, the font variables, the theme script and the
-// header strip (Phase 4 fills in the mark and the nav).
+// Root layout: owns <html lang>, the font variables, the theme script, and
+// the header and footer shared by every page.
 // Japanese typography switches on <html lang="ja"> via the ja: variant in
 // globals.css, so no component needs to check the locale.
 export default async function LocaleLayout({
@@ -41,7 +41,7 @@ export default async function LocaleLayout({
   // so unknown locales are rejected here instead.
   if (!isLocale(locale)) notFound();
 
-  const { header } = getSite(locale);
+  const { header, footer } = getSite(locale);
 
   return (
     // The theme script adds data-theme to <html> before React hydrates;
@@ -53,14 +53,11 @@ export default async function LocaleLayout({
         "before hydration", which can be after paint (a flash). */}
         <script dangerouslySetInnerHTML={{ __html: themeScript() }} />
       </head>
-      <body>
-        <header className="header-strip justify-end">
-          <LanguageSwitch label={header.languageLabel} current={locale} />
-          <ThemeSwitch
-            labels={{ group: header.themeLabel, ...header.themes }}
-          />
-        </header>
+      {/* @container: the header sits outside .page, so it measures <body> */}
+      <body className="@container">
+        <SiteHeader header={header} homeHref={`/${locale}`} locale={locale} />
         {children}
+        <SiteFooter footer={footer} />
       </body>
     </html>
   );

@@ -31,6 +31,12 @@ export const foreignersTraverse = {
     en: "Editing lives in Strapi, so the site ships with no login or admin surface to maintain.",
     ja: "記事の編集は Strapi に集約。サイト側にログイン・管理画面を持たないため、保守対象を最小限にできました。",
   },
+  // Place names, written as each language writes them
+  schematic: {
+    kind: "route",
+    from: { en: "FUKUOKA", ja: "福岡" },
+    to: { en: "AOMORI", ja: "青森" },
+  },
   sheet: {
     rev: "E",
     repoUrl: "https://github.com/thecodingrunner/foreigners-traverse",
