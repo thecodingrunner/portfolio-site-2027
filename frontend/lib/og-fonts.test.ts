@@ -24,4 +24,12 @@ describe("fontUrlFromCss", () => {
       fontUrlFromCss(`src: url(https://x.test/f.woff2) format('woff2');`),
     ).toBeNull();
   });
+
+  it("finds woff2 when asked for it", () => {
+    expect(
+      fontUrlFromCss(`src: url(https://x.test/f.woff2) format('woff2');`, [
+        "woff2",
+      ]),
+    ).toBe("https://x.test/f.woff2");
+  });
 });

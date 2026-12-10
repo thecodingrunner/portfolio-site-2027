@@ -3,11 +3,21 @@
 // Fonts, as next/font already does. Asking with `text=` returns only the
 // glyphs an image uses, which keeps the Japanese font small.
 
-/** The font file URL in a Google Fonts css2 response (TTF or OTF only) */
-export function fontUrlFromCss(css: string): string | null {
-  const match =
-    /src:\s*url\(([^)]+)\)\s*format\(['"](?:truetype|opentype)['"]\)/.exec(css);
-  return match?.[1] ?? null;
+/**
+ * The font file URL in a Google Fonts css2 response, in one of the given
+ * formats (TTF or OTF by default, what Satori reads)
+ */
+export function fontUrlFromCss(
+  css: string,
+  formats: string[] = ["truetype", "opentype"],
+): string | null {
+  for (const match of css.matchAll(
+    /src:\s*url\(([^)]+)\)\s*format\(['"]([\w-]+)['"]\)/g,
+  )) {
+    const [, url, format] = match;
+    if (url && format && formats.includes(format)) return url;
+  }
+  return null;
 }
 
 async function loadFont(family: string, weight: number, text: string) {
