@@ -1,6 +1,6 @@
 # Deploying finnmoffett.com
 
-How the site goes live on the Hetzner VPS. Coolify builds and runs the container; the host Nginx terminates TLS and forwards to it. The repo side (Dockerfile, standalone output, headers) is done and was checked with a local `docker build`/`docker run` on 2026-12-10. Everything below marked **check** depends on how the VPS is set up, so confirm it there.
+How the site goes live on the Hetzner VPS. Coolify builds and runs the container behind its own proxy (Traefik, listening on `127.0.0.1:8080`); the host Nginx terminates TLS and forwards to Traefik, which routes by `Host`, as for the other sites on the VPS. So a request passes Nginx → Traefik → container. The repo side (Dockerfile, standalone output, headers) is done and was checked with a local `docker build`/`docker run` on 2026-12-10. Everything below marked **check** depends on how the VPS is set up, so confirm it there.
 
 ## What the container is
 
@@ -14,7 +14,7 @@ How the site goes live on the Hetzner VPS. Coolify builds and runs the container
 
 1. **New resource → Public/Private repository** → `thecodingrunner/portfolio-site-2027`, branch `main`.
 2. **Build pack:** Dockerfile. **Base directory:** `/frontend`. **Dockerfile location:** `/Dockerfile`.
-3. **Ports exposed:** `3000`. Publish it the same way as your other apps behind the host Nginx (e.g. a ports mapping `127.0.0.1:[APP-PORT]:3000`), so Nginx can reach it and the internet can't.
+3. **Ports exposed:** `3000`, with no ports mapping: Traefik reaches the container over Docker's network.
 4. **Health check:** enable it, path `/en`, port `3000`. Coolify then starts the new container next to the old one and only switches over when the new one is healthy. A deploy that fails its health check never replaces the running site.
 5. **Environment variables.** Make all of these runtime variables only: untick "Build variable", because none are needed at build and the key must not end up in a build layer.
 
@@ -23,15 +23,19 @@ How the site goes live on the Hetzner VPS. Coolify builds and runs the container
    | `RESEND_API_KEY` | A Resend key with **send access only** |
    | `CONTACT_FROM_EMAIL` | e.g. `Portfolio <form@finnmoffett.com>` (on the verified domain) |
    | `CONTACT_TO_EMAIL` | your inbox |
-   | `TRUSTED_PROXY_HOPS` | `1` if Nginx forwards straight to the container; `2` if the request also passes through Coolify's own proxy (Traefik). **Check** below |
+   | `TRUSTED_PROXY_HOPS` | `2` if Traefik keeps Nginx's `X-Forwarded-For` (see §2) |
 
    Never set `CONTACT_EMAIL_TRANSPORT` in production; the e2e suite uses it to log instead of send.
-6. **Domains:** leave Coolify's domain field empty if the host Nginx owns `finnmoffett.com`, as for your other apps (**check** how Foreigners Traverse is set up and copy it).
+6. **Domains:** `http://finnmoffett.com`, in the same format as Foreigners Traverse's app. `http://`, because TLS ends at Nginx: with `https://` Traefik would fetch its own certificate and redirect. Check it before DNS points here: `curl -sI -H "Host: finnmoffett.com" http://127.0.0.1:8080/` should answer `307` to `/en`.
 7. Optional: turn on **auto-deploy on push to `main`**. CI runs on PRs, so `main` only gets merged, passing code.
 
 ## 2. Host Nginx
 
-A server block alongside the others. TLS from certbot, as for the other sites.
+A file in `/etc/nginx/sites-available/`, symlinked into `sites-enabled/`, like the others. The certificates don't exist until certbot has run, so go in two passes:
+
+1. Start with only the port-80 block below, with the site's `location /` in it in place of the redirect. Enable it (`sudo ln -s /etc/nginx/sites-available/finnmoffett.com /etc/nginx/sites-enabled/`), then `sudo nginx -t && sudo systemctl reload nginx`.
+2. Once `dig +short finnmoffett.com @1.1.1.1` shows the VPS's address, run `sudo certbot --nginx -d finnmoffett.com -d www.finnmoffett.com`.
+3. Replace the file with the final version below, then `nginx -t` and reload. Renewal still works: certbot renews by certificate name, not from this file.
 
 ```nginx
 # http → https, and www → the bare domain
@@ -64,9 +68,10 @@ server {
     client_max_body_size 64k;
 
     location / {
-        proxy_pass http://127.0.0.1:[APP-PORT];
+        proxy_pass http://127.0.0.1:8080;   # Coolify's Traefik
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         # Appends the client's address; the rate limit reads it (TRUSTED_PROXY_HOPS)
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -77,7 +82,8 @@ server {
 
 - **Don't add caching headers in Nginx.** The app already sends the right ones (below), and an Nginx `expires` would override them.
 - `/` → `/en` or `/ja` is done by the app's proxy (`Accept-Language`, then the `NEXT_LOCALE` cookie), not by Nginx.
-- **Check `TRUSTED_PROXY_HOPS`.** Count the proxies between the internet and the container that append to `X-Forwarded-For`. The host Nginx is one. Coolify's Traefik is a second only if Nginx forwards to Traefik rather than to the container's port. With the wrong count, every visitor shares one rate-limit bucket (too low) or a visitor can forge their address (too high).
+- **No `Upgrade`/`Connection "upgrade"` headers**, unlike Foreigners Traverse's block: the site has no WebSockets, and forcing `Connection: upgrade` on every request stops connections being reused.
+- **Check `TRUSTED_PROXY_HOPS`.** It depends on whether Traefik keeps the `X-Forwarded-For` that Nginx sends. In Coolify, **Servers → the server → Proxy**, look in Traefik's configuration for `forwardedHeaders`. With `forwardedHeaders.insecure=true` or a `trustedIPs` list covering Nginx, Traefik appends to the header: set `2`. With neither, Traefik replaces it with Nginx's own address, so every visitor would share one rate-limit bucket: add a `trustedIPs` entry for the Docker gateway first (it also gives the other apps real client addresses). Too low a count and everyone shares a bucket; too high and a visitor can forge their address.
 
 ## 3. Caching headers (verified on the local container)
 
