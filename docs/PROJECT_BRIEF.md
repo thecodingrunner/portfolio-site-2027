@@ -484,7 +484,7 @@ These were open questions. **Status: approved by Finn on 2026-12-10.** They're s
 - [ ] finnmoffett.com serves both locales over HTTPS with correct caching headers
   *Repo side ready: `frontend/Dockerfile` (standalone output), built and run locally. Every route, the `/` redirect, the 404, share images, sitemap and robots answer correctly, and the headers are as listed in `docs/DEPLOY.md` §3. Coolify, Nginx and TLS follow `docs/DEPLOY.md`.*
 - [ ] The placeholder check is empty
-  *159 left on 2026-12-10, mostly the `[JA: …]` project copy; also the CV PDFs in `public/cv/`.*
+  *18 left on 2026-12-11 (10 distinct), all facts: the Arena's URL, launch date, stats and status, the cover's date, and the meta description. The Japanese project copy is written and the CV PDFs are in `public/cv/`.*
 - [x] A failed email send shows a useful error, not a crash
   *`lib/email.server.test.ts`: Resend erroring, unreachable, timing out, or a missing setting all resolve to a failure without throwing, and nothing personal is logged. In the container with no settings, the form says "Your message couldn't be sent. Please try again in a moment." (and the Japanese equivalent) and keeps what was typed.*
 - [ ] I can roll back a bad deploy in under five minutes, and have done it once
