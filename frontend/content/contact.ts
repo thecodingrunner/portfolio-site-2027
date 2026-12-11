@@ -2,7 +2,7 @@
 import type { ContactDetails } from "./types";
 
 export const contact = {
-  email: "[EMAIL]",
+  email: "finn.moffett@gmail.com",
   github: "https://github.com/thecodingrunner",
   linkedin: "https://www.linkedin.com/in/finnmoffett/",
   // Maintained by hand in public/cv/ (brief §8)
